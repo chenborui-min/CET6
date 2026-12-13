@@ -1,0 +1,273 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  background: #f5f7fc;
+  color: #222f49;
+  font:
+    16px/1.7 "Segoe UI",
+    "Microsoft YaHei",
+    sans-serif;
+  margin: 0;
+}
+header,
+nav,
+.row,
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+header,
+.row {
+  justify-content: space-between;
+}
+header {
+  background: white;
+  padding: 18px 6%;
+  border-bottom: 1px solid #e8ebf6;
+}
+strong {
+  font-size: 21px;
+  color: #444bb3;
+}
+main {
+  width: min(1080px, 93%);
+  margin: 34px auto 90px;
+}
+small,
+.muted {
+  font-size: 14px;
+  color: #596982;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0 0 14px;
+}
+h2 {
+  font-size: 21px;
+}
+h3 {
+  font-size: 17px;
+}
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+  border: 1px solid #dfe3f2;
+  background: white;
+  border-radius: 11px;
+  padding: 8px 13px;
+  max-width: 100%;
+}
+button,
+summary {
+  cursor: pointer;
+}
+button:hover,
+button.active,
+nav button.active {
+  background: #e9edff;
+  color: #414ab2;
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+button.primary {
+  color: white;
+  background: #5056c3;
+  border-color: transparent;
+  padding: 11px 22px;
+}
+.primary:hover {
+  background: #3941af;
+}
+nav button {
+  border: 0;
+  color: #52607a;
+}
+section,
+.card {
+  background: white;
+  padding: 24px;
+  border-radius: 21px;
+  border: 1px solid #e6eaf5;
+  box-shadow: 0 6px 26px #49598206;
+  margin-bottom: 18px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.hero {
+  background:
+    radial-gradient(ellipse at 95% 10%, #d9d9ff, transparent 60%),
+    linear-gradient(120deg, #e4f3ff, #f4efff);
+  padding: 32px;
+}
+.grid,
+.tiles {
+  display: grid;
+  grid-template-columns: 1.12fr 1fr;
+  gap: 20px;
+  align-items: start;
+}
+.tiles {
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+.tiles button {
+  text-align: left;
+  padding: 18px;
+  border-radius: 16px;
+}
+.tiles b {
+  display: block;
+  font-size: 18px;
+}
+.line {
+  padding: 14px 0;
+  border-top: 1px solid #edf0f8;
+}
+progress {
+  height: 10px;
+  width: 100%;
+  accent-color: #575ccc;
+  margin: 14px 0;
+}
+.paper {
+  background: #fffdf7;
+  font:
+    19px/1.95 Georgia,
+    serif;
+  max-height: 68vh;
+  overflow: auto;
+}
+.word {
+  cursor: pointer;
+  border-radius: 3px;
+}
+.mark {
+  background: #ffeaac;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.word:hover {
+  background: #e1e7ff;
+}
+textarea {
+  width: 100%;
+  min-height: 104px;
+  resize: vertical;
+}
+label {
+  display: block;
+  margin: 8px 0;
+}
+.good,
+.note {
+  background: #e7f7f1;
+  padding: 12px;
+  border-radius: 12px;
+  margin: 10px 0;
+  color: #16584b;
+}
+.note {
+  background: #edf1ff;
+  color: #404c89;
+}
+.bad {
+  color: #af354c;
+}
+details {
+  margin: 14px 0;
+}
+summary {
+  color: #4b51ad;
+}
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: inherit;
+}
+input[type="number"] {
+  width: 86px;
+}
+@media (max-width: 740px) {
+  .grid {
+    grid-template-columns: 100%;
+  }
+  .tiles {
+    grid-template-columns: 1fr 1fr;
+  }
+  header {
+    padding: 12px;
+  }
+  nav {
+    width: 100%;
+    flex-wrap: nowrap;
+    overflow: auto;
+  }
+  nav button {
+    white-space: nowrap;
+    padding: 7px;
+  }
+  section,
+  .hero {
+    padding: 16px;
+  }
+  main {
+    margin-top: 16px;
+  }
+  .paper {
+    max-height: 38vh;
+  }
+}
+@media print {
+  nav,
+  button,
+  input,
+  textarea,
+  select {
+    display: none;
+  }
+  section {
+    box-shadow: none;
+  }
+}
+.lexicon {
+  margin: 18px 0;
+  background: #ffffffed;
+  padding: clamp(14px, 3vw, 26px);
+  border-radius: 16px;
+}
+.lexicon strong {
+  font-size: 26px;
+}
+.lexgroup {
+  border-top: 1px solid #e8ebf5;
+  padding-top: 12px;
+  margin-top: 12px;
+}
+.lexgroup button {
+  margin: 5px 6px 0 0;
+  text-align: left;
+  background: #f4f6ff;
+  border-color: transparent;
+}
+.lexgroup button:hover {
+  background: #e4e9ff;
+}
+.lexgroup b {
+  color: #414998;
+}
+.lexgroup small {
+  font-size: 13px;
+}
+.lexgroup p {
+  margin: 6px 0;
+}
