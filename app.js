@@ -2376,7 +2376,7 @@ function realListenHTML() {
   const D = window.REAL_LISTEN_DATA || {};
   const sets = window.REAL_LISTEN || [];
   if (!sets.length) return "";
-  return `<section><h2>真题听力（本地 mp3，离线）</h2><p>本地 mp3 共 ${sets.length} 套；${Object.keys(window.MOCK_LISTEN || {}).length} 套可做「听力模考」（25 题判分+错题答案），其中 4 套还带听力原文。点「答案速查」可直接看答案。</p>` + sets.map((x) => {
+  return `<section><h2>真题听力（本地 mp3，离线）</h2><p>本地 mp3 共 ${sets.length} 套；${Object.keys(window.MOCK_LISTEN || {}).length} 套可做「听力模考」（25 题判分+错题答案），其中 ${sets.filter((x) => (((D[x.key] || {}).pieces || []).length)).length} 套还带听力原文。点「答案速查」可直接看答案。</p>` + sets.map((x) => {
     const d = D[x.key] || {};
     const mq = (window.MOCK_LISTEN || {})[x.key] || [];
     const ansMap = d.answers || (mq.length ? Object.fromEntries(mq.map((q) => [q.n, q.ans])) : null);
