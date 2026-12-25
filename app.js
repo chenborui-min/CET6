@@ -1227,6 +1227,18 @@ function words(extend = false) {
   const totalItems = allRows.length * abilities.length;
   const learned = Object.values(db.levels).filter((v) => v && v.attempts).length;
   const mastered = Object.values(db.levels).filter((v) => v && v.graduated).length;
+  const statByAbility = {};
+  for (const k of Object.keys(db.levels)) {
+    const v = db.levels[k];
+    if (!v || !v.attempts) continue;
+    let st;
+    try { st = JSON.parse(k); } catch { continue; }
+    const ab = st[2];
+    if (!ab) continue;
+    statByAbility[ab] = statByAbility[ab] || { learned: 0, mastered: 0 };
+    statByAbility[ab].learned++;
+    if (v.graduated) statByAbility[ab].mastered++;
+  }
   if (extend === true) plan.wordExtension = (plan.wordExtension || 0) + 5;
   const allowance = budget + (plan.wordExtension || 0);
   const remaining = spent < allowance * 60;
@@ -1239,6 +1251,8 @@ function words(extend = false) {
   ${notice ? '<div class="good">' + esc(notice) + "</div>" : ""}
   <section><div class="row"><b>词汇进度</b><span>每日上限 <input type=\"number\" min=\"10\" value=\"${dailyCap}\" style=\"width:4.5em\" onchange=\"db.dailyCap=Math.max(10,+this.value||45);save();words()\"></span><span>已学 ${learned} / ${totalItems} 项</span><span>已掌握 ${mastered} 项</span><span>今日 ${graded} / ${dailyCap} 词</span></div>
   <progress max="${dailyCap}" value="${graded}"></progress></section>
+  <section><div class="row"><b>各能力进度</b>${abilities.map((a) => `<span>${a} ${(statByAbility[a] || {}).learned || 0}/${allRows.length}${(statByAbility[a] || {}).mastered ? " · 掌握 " + statByAbility[a].mastered : ""}</span>`).join("")}</div>
+  <div class="row"><span>浏览整个词库（含中文/词性/同义替换，可点发音）</span>${button("📖 快速浏览词库", "browse()")}</div></section>
     <small>新词随机出现，到期项按优先级分组乱序。混合模式先复习，再按今日核心题型引入新项。单项模式可额外学习。每日默认 45 词（可改）；按遗忘曲线 1/2/4/7/15/30/60 天循环，连续记得越多间隔跳得越快，连续 4 次记得就毕业不再出现。</small></section>`;
   if (list)
     main.innerHTML +=
@@ -1546,6 +1560,7 @@ function resources() {
  <section><h2>跨设备接续</h2><p>进度保存在本浏览器。将备份传到另一台设备并恢复。恢复会替换本机进度。</p>
  ${button("下载进度备份", "download('steps-'+today()+'.json',JSON.stringify(db))")}
  <input type="file" accept=".json" onchange="restore(this)"></section>`;
+  main.innerHTML += gistHTML();
   main.innerHTML += realListenHTML();
 }
 async function loadText(el, target) {
@@ -1691,6 +1706,109 @@ async function restore(el) {
   }
 }
 go(0);
+
+function wordRowState(w) {
+  // 该词的 5 个能力项里，有没有毕业 / 学过
+  let learned = 0, graduated = 0;
+  for (const a of abilities) {
+    const st = db.levels[JSON.stringify([w[0], w[1], a])];
+    if (st && st.attempts) learned++;
+    if (st && st.graduated) graduated++;
+  }
+  return graduated ? "已掌握" : learned ? "学习中" : "未学";
+}
+function browse() {
+  const allRows = [...new Map([...db.words, ...seedWords].map((r) => [r[0] + "|" + r[1], r])).values()];
+  const q = (window._browseQ || "").trim().toLowerCase();
+  const rows = q
+    ? allRows.filter((r) => (String(r[0]) + " " + String(r[1] || "")).toLowerCase().includes(q))
+    : allRows;
+  window._browseList = rows;
+  main.innerHTML = `<div class="row"><h1>词库快速浏览</h1>${button("← 返回背词", "words()", "primary")}</div>
+  <p>共 ${allRows.length} 个词，当前显示 ${rows.length} 个。点 ▶ 听发音；此页只浏览不计数。</p>
+  <input placeholder="搜索英文或中文" value="${esc(window._browseQ || "")}" oninput="window._browseQ=this.value;browse()" style="width:100%">
+  <section>` + rows.map((r, i) => `<div class="row line"><span><b>${esc(r[0])}</b> ${esc(r[1] || "")} <small>${esc(r[2] || "")} ${esc(r[3] || "")} · ${wordRowState(r)}</small></span>${button("▶ 发音", "browseSpeak(" + i + ")")}</div>`).join("") + `</section>`;
+}
+function browseSpeak(i) {
+  const w = (window._browseList || [])[i];
+  if (w) speak(String(w[0]));
+}
+
+// ---------- GitHub Gist 云同步 ----------
+function gistHTML() {
+  const tok = localStorage.getItem("cet6-gh-token") || "";
+  const gid = localStorage.getItem("cet6-gist-id") || "";
+  const msg = localStorage.getItem("cet6-gist-msg") || "尚未同步";
+  return `<section><h2>云端同步 · GitHub Gist</h2>
+  <p>把进度存到你的私有 Gist，换设备拉取即可接上。需要 fine-grained token，权限只勾 <b>Gists: Read and write</b>；token 只保存在本机浏览器。</p>
+  <input type="password" id="ghtoken" placeholder="GitHub token（ghp_… / github_pat_…）" value="${esc(tok)}" style="width:100%">
+  <input id="gistid" placeholder="gist id（首次留空，上传会自动创建）" value="${esc(gid)}" style="width:100%">
+  <p>${button("⬆ 上传到云端", "gistSave()", "primary")} ${button("⬇ 从云端拉取", "gistLoad()")}</p>
+  <p id="gstatus"><small>${esc(msg)}</small></p></section>`;
+}
+function gistHeaders() {
+  return {
+    Authorization: "Bearer " + (document.getElementById("ghtoken")?.value || "").trim(),
+    Accept: "application/vnd.github+json",
+    "Content-Type": "application/json",
+  };
+}
+function gistRemember() {
+  localStorage.setItem("cet6-gh-token", (document.getElementById("ghtoken")?.value || "").trim());
+  localStorage.setItem("cet6-gist-id", (document.getElementById("gistid")?.value || "").trim());
+}
+function gistMsg(text) {
+  localStorage.setItem("cet6-gist-msg", text);
+  const g = document.getElementById("gstatus");
+  if (g) g.innerHTML = "<small>" + esc(text) + "</small>";
+}
+async function gistSave() {
+  gistRemember();
+  const tok = localStorage.getItem("cet6-gh-token");
+  if (!tok) return alert("先填 GitHub token");
+  const body = JSON.stringify({
+    description: "拾阶 CET-6 学习进度备份",
+    public: false,
+    files: { "cet6-steps.json": { content: JSON.stringify(db) } },
+  });
+  try {
+    let id = localStorage.getItem("cet6-gist-id");
+    let r = id
+      ? await fetch("https://api.github.com/gists/" + id, { method: "PATCH", headers: gistHeaders(), body })
+      : await fetch("https://api.github.com/gists", { method: "POST", headers: gistHeaders(), body });
+    if (!r.ok) throw Error(r.status + " " + (await r.text()).slice(0, 160));
+    const d = await r.json();
+    localStorage.setItem("cet6-gist-id", d.id);
+    const i = document.getElementById("gistid");
+    if (i) i.value = d.id;
+    gistMsg("已上传 " + new Date().toLocaleString() + " · gist " + d.id.slice(0, 8));
+  } catch (e) {
+    alert("上传失败：" + e.message);
+  }
+}
+async function gistLoad() {
+  gistRemember();
+  const id = localStorage.getItem("cet6-gist-id");
+  if (!id) return alert("先填 gist id（或先上传一次）");
+  try {
+    const r = await fetch("https://api.github.com/gists/" + id, { headers: gistHeaders() });
+    if (!r.ok) throw Error(r.status + " " + (await r.text()).slice(0, 160));
+    const d = await r.json();
+    const f = d.files["cet6-steps.json"];
+    if (!f) throw Error("这个 gist 里没有 cet6-steps.json");
+    let content = f.content;
+    if (f.truncated) content = await (await fetch(f.raw_url, { headers: gistHeaders() })).text();
+    const data = JSON.parse(content);
+    if (!Array.isArray(data.history) || !Array.isArray(data.words) || !data.days || !data.levels)
+      throw Error("云端文件格式不对");
+    if (!confirm("云端有 " + data.history.length + " 条练习记录。拉取会替换本机进度，先上传一次更安全。继续？"))
+      return;
+    localStorage.setItem(key, JSON.stringify(data));
+    location.reload();
+  } catch (e) {
+    alert("拉取失败：" + e.message);
+  }
+}
 
 function realListenHTML() {
   const D = window.REAL_LISTEN_DATA || {};
