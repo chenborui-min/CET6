@@ -8,6 +8,7 @@ const esc = (value) =>
     .replaceAll('"', "&quot;");
 const today = () => new Date().toLocaleDateString("sv-SE");
 const key = "steps-cet-v1";
+if (window.SEED_WORDS_TIERED) seedWords.push(...window.SEED_WORDS_TIERED.filter((r) => !seedWords.some((x) => String(x[0]).toLowerCase() === String(r[0]).toLowerCase())).map((r) => [r[0], r[1], r[2], r[3], r[4]]));
 let db = JSON.parse(localStorage.getItem(key) || "null") || {
   history: [],
   words: [],
@@ -1727,7 +1728,7 @@ function browse() {
   main.innerHTML = `<div class="row"><h1>词库快速浏览</h1>${button("← 返回背词", "words()", "primary")}</div>
   <p>共 ${allRows.length} 个词，当前显示 ${rows.length} 个。点 ▶ 听发音；此页只浏览不计数。</p>
   <input placeholder="搜索英文或中文" value="${esc(window._browseQ || "")}" oninput="window._browseQ=this.value;browse()" style="width:100%">
-  <section>` + rows.map((r, i) => `<div class="row line"><span><b>${esc(r[0])}</b> ${esc(r[1] || "")} <small>${esc(r[2] || "")} ${esc(r[3] || "")} · ${wordRowState(r)}</small></span>${button("▶ 发音", "browseSpeak(" + i + ")")}</div>`).join("") + `</section>`;
+  <section>` + rows.map((r, i) => `<div class="row line"><span><b>${esc(r[0])}</b> ${esc(r[1] || "")} <small>${esc(r[2] || "")} ${esc(r[3] || "")} ${esc(r[4] || "")} · ${wordRowState(r)}</small></span>${button("▶ 发音", "browseSpeak(" + i + ")")}</div>`).join("") + `</section>`;
 }
 function browseSpeak(i) {
   const w = (window._browseList || [])[i];
