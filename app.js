@@ -258,13 +258,14 @@ function practice() {
       .join("") +
     "</section>" +
     button("阅读定位 · 先划证据再看选项", "pick(1,true)", "primary") +
-    "<p>内置原创微练习 · 听力使用设备英语朗读。可在资料页导入题目。</p>" +
+    "<p>内置原创微练习 · 听力为本地 mp3 音频。可在资料页导入题目。</p>" +
     all()
       .map(
         (x, i) =>
           `<div class="row line"><span>${types[x.type]} · ${esc(x.title)}</span>${button(db.drafts[i] ? "继续" : db.history.some((r) => r.idx === i) ? "重练" : "开始", "openTask(" + i + ")")}</div>`,
       )
       .join("");
+  main.innerHTML += realListenHTML();
 }
 function all() {
   return bank.concat(db.custom);
@@ -419,6 +420,24 @@ main.addEventListener("mouseup", () => {
   });
 });
 function speak(text) {
+  const path = window.AUDIO_MAP && window.AUDIO_MAP[text];
+  if (path) {
+    window.speechSynthesis?.cancel();
+    try { currentAudio?.pause(); } catch {}
+    let bar = document.getElementById("audioBar");
+    if (!bar) {
+      bar = document.createElement("audio");
+      bar.id = "audioBar";
+      bar.controls = true;
+      bar.style.cssText = "position:fixed;left:0;right:0;bottom:0;width:100%;z-index:99;background:#fff;";
+      document.body.appendChild(bar);
+      bar.addEventListener("ended", () => bar.remove());
+    }
+    currentAudio = bar;
+    bar.src = path;
+    bar.play().catch(() => {});
+    return;
+  }
   if (!window.speechSynthesis) return alert("当前浏览器不支持朗读");
   speechSynthesis.cancel();
   const speech = new SpeechSynthesisUtterance(text);
@@ -1035,7 +1054,7 @@ function toggleReview(i) {
   review();
 }
 const abilities = ["认义", "听辨", "词性", "拼写", "替换"];
-const intervals = [1, 2, 4, 7, 14, 28];
+const intervals = [1, 2, 4, 7, 15, 30, 60];
 const minute = 60000;
 let mode = "智能混合",
   card,
@@ -1047,7 +1066,7 @@ function afterDays(now, days) {
   return date.getTime();
 }
 function wordBudget(plan) {
-  return Math.max(1, Math.round((plan.minutes * 4) / 15));
+  return Math.max(45, Math.round(plan.minutes * 1.5));
 }
 function wordState(id) {
   const old = db.levels[id];
@@ -1064,22 +1083,28 @@ function wordState(id) {
 function schedule(previous, grade, now) {
   const forgotten = grade === "忘记";
   const remembered = grade === "记得";
+  const hits = remembered ? (previous?.hits || 0) + 1 : 0;
   const misses = (previous?.misses || 0) + Number(forgotten);
   const difficulty = previous?.difficult || 0;
   let step = previous?.step || 0;
   let due;
   if (remembered) {
+    const boost = hits >= 3 ? 2 : 1; // 连续记得越多 → 跳两档，循环更少
     const days = Math.max(
       1,
       Math.round(intervals[step] / (1 + 0.5 * difficulty)),
     );
     due = afterDays(now, days);
-    step = Math.min(step + 1, intervals.length - 1);
+    step = Math.min(step + boost, intervals.length - 1);
+  } else if (grade === "模糊") {
+    due = now + 30 * minute; // 模糊：半小时后再见，不重置进度
   } else {
     const delay = forgotten ? [5, 3, 2][Math.min(difficulty, 2)] : 12;
     due = now + delay * minute;
     step = 0;
   }
+  const graduated = remembered && hits >= 4;
+  if (graduated) due = afterDays(now, 3650);
   return {
     date: new Date(now).toLocaleDateString("sv-SE"),
     ok: remembered,
@@ -1091,6 +1116,8 @@ function schedule(previous, grade, now) {
       Math.min(4, difficulty + Number(forgotten) - Number(remembered)),
     ),
     attempts: (previous?.attempts || 0) + 1,
+    hits,
+    graduated,
     due,
   };
 }
@@ -1148,6 +1175,7 @@ function wordQueue(filter, now) {
       if (filter !== "智能混合" && filter !== ability) continue;
       const id = JSON.stringify([row[0], row[1], ability]);
       const state = wordState(id);
+      if (state?.graduated) continue;
       const item = { row, id, ability, state };
       if (!state) {
         const field = ability === "词性" ? 2 : ability === "替换" ? 3 : 1;
@@ -1165,7 +1193,7 @@ function wordQueue(filter, now) {
   const daysLeft = db.exam
     ? (Date.parse(db.exam) - Date.parse(today())) / 86400000
     : 60 - age;
-  const limit = daysLeft <= 7 ? 0 : Math.max(1, Math.round(plan.minutes / 3));
+  const limit = db.dailyCap || 45;
   return { due, fresh, next, limit };
 }
 function words(extend = false) {
@@ -1193,16 +1221,25 @@ function words(extend = false) {
     .join("");
   const spent = plan.wordSeconds || 0;
   const budget = wordBudget(plan);
+  const graded = plan.gradedWords || 0;
+  const dailyCap = db.dailyCap || 45;
+  const allRows = [...new Map([...db.words, ...seedWords].map((r) => [r[0] + "|" + r[1], r])).values()];
+  const totalItems = allRows.length * abilities.length;
+  const learned = Object.values(db.levels).filter((v) => v && v.attempts).length;
+  const mastered = Object.values(db.levels).filter((v) => v && v.graduated).length;
   if (extend === true) plan.wordExtension = (plan.wordExtension || 0) + 5;
   const allowance = budget + (plan.wordExtension || 0);
   const remaining = spent < allowance * 60;
   const canAdd = (plan.newWords || 0) < limit || mode !== "智能混合";
-  card = remaining ? nextCard(due, canAdd ? fresh : []) : null;
+  const capHit = graded >= dailyCap;
+  card = remaining && !capHit ? nextCard(due, canAdd ? fresh : []) : null;
   main.innerHTML = `<div class="row"><h1>词汇训练</h1>${select(["智能混合", ...abilities], mode, "mode=this.value;words()")}</div>
   <section><div class="row"><b>到期 ${due.length} 项</b><span>今日新学 ${plan.newWords || 0} 项 · 建议 ${limit} 项</span><span>已用 ${format(spent)} / ${allowance} 分钟</span></div>
   <progress max="${allowance * 60}" value="${spent}"></progress>
   ${notice ? '<div class="good">' + esc(notice) + "</div>" : ""}
-  <small>新词随机出现，到期项按优先级分组乱序。混合模式先复习，再按今日核心题型引入新项。单项模式可额外学习。考前七天混合模式只复习。</small></section>`;
+  <section><div class="row"><b>词汇进度</b><span>每日上限 <input type=\"number\" min=\"10\" value=\"${dailyCap}\" style=\"width:4.5em\" onchange=\"db.dailyCap=Math.max(10,+this.value||45);save();words()\"></span><span>已学 ${learned} / ${totalItems} 项</span><span>已掌握 ${mastered} 项</span><span>今日 ${graded} / ${dailyCap} 词</span></div>
+  <progress max="${dailyCap}" value="${graded}"></progress></section>
+    <small>新词随机出现，到期项按优先级分组乱序。混合模式先复习，再按今日核心题型引入新项。单项模式可额外学习。每日默认 45 词（可改）；按遗忘曲线 1/2/4/7/15/30/60 天循环，连续记得越多间隔跳得越快，连续 4 次记得就毕业不再出现。</small></section>`;
   if (list)
     main.innerHTML +=
       "<details><summary>易忘项 · " +
@@ -1212,7 +1249,7 @@ function words(extend = false) {
       "</details>";
   notice = "";
   if (!card) {
-    main.innerHTML += `<section><h2>${remaining ? "本轮已完成" : "已达到今日词汇时间预算"}</h2>
+    main.innerHTML += `<section><h2>${capHit ? "今日已背满 " + dailyCap + " 词，明天继续" : remaining ? "本轮已完成" : "已达到今日词汇时间预算"}</h2>
     <p>${Number.isFinite(next) ? "下次复习 · " + timeLabel(next, now) : "可切换其他能力练习。"}</p>
     ${button(remaining ? "刷新到期任务" : "再练 5 分钟", remaining ? "words()" : "words(true)")}
     ${button("返回今日计划", "go(0)", "primary")}</section>`;
@@ -1337,6 +1374,9 @@ function reveal() {
 }
 function rate(grade) {
   if (!card) return;
+  const dd = day();
+  if ((dd.gradedWords || 0) >= (db.dailyCap || 45)) { notice = "今日已达 " + (db.dailyCap || 45) + " 词上限，明天继续。"; words(); return; }
+  dd.gradedWords = (dd.gradedWords || 0) + 1;
   const { row, id, state, ability } = card;
   const now = Date.now();
   const updated = schedule(state, grade, now);
@@ -1365,8 +1405,11 @@ function report() {
   const combos = [
     ...new Set(listening.map((r) => r.work.tags.join(" + ")).filter(Boolean)),
   ];
+  const _todayN = db.history.filter((r) => r.date === today()).length;
+  const _todayOk = db.history.filter((r) => r.date === today() && r.correct).length;
   main.innerHTML =
     skillReport() +
+    `<section><p>一句话总结：今天做了 ${_todayN} 题（对 ${_todayOk}），累计 ${db.history.length} 题；背词已掌握 ${Object.values(db.levels).filter((v) => v && v.graduated).length} 项。</p></section>` +
     "<h1>学习报告</h1><section><h2>下一周怎么练</h2><p>导出最近 20 次练习、划线、能力记录与规划提示词。到资料页导入 AI 返回的七天计划。</p>" +
     button("导出给 AI · 调整计划", "exportWeek()", "primary") +
     "</section><section><h2>首次作答与重练</h2><p>数字为答对数 / 作答数。首次独立排除纯猜、提示、查词和已记录的重播或未播放。未标把握程度单独列出。</p>" +
@@ -1503,6 +1546,7 @@ function resources() {
  <section><h2>跨设备接续</h2><p>进度保存在本浏览器。将备份传到另一台设备并恢复。恢复会替换本机进度。</p>
  ${button("下载进度备份", "download('steps-'+today()+'.json',JSON.stringify(db))")}
  <input type="file" accept=".json" onchange="restore(this)"></section>`;
+  main.innerHTML += realListenHTML();
 }
 async function loadText(el, target) {
   if (el.files[0]) $(target).value = await el.files[0].text();
@@ -1647,3 +1691,15 @@ async function restore(el) {
   }
 }
 go(0);
+
+function realListenHTML() {
+  const D = window.REAL_LISTEN_DATA || {};
+  const sets = window.REAL_LISTEN || [];
+  if (!sets.length) return "";
+  return `<section><h2>真题听力（本地 mp3，离线）</h2><p>答案来自懒笔记 + 英语真题网两处核对，4 套 × 25 题逐题一致。点开可看「答案速查」和听力原文。</p>` + sets.map((x) => {
+    const d = D[x.key] || {};
+    const ans = d.answers ? Object.keys(d.answers).map((k) => `<span style="display:inline-block;min-width:3.4em"><b>${k}</b> ${d.answers[k]}</span>`).join("") : "暂无";
+    const tr = (d.pieces || []).map((p) => `<details><summary>${esc(p.head || "原文")}</summary><p>${(p.lines || []).map((l) => esc(l)).join("<br>")}</p></details>`).join("");
+    return `<div class="rl-item" style="margin:14px 0"><p><b>${esc(x.title)}</b></p><audio controls preload="none" src="${x.file}"></audio><details><summary>答案速查（25 题）</summary><p>${ans}</p></details>${tr}</div>`;
+  }).join("") + `</section>`;
+}
