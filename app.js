@@ -8,7 +8,6 @@ const esc = (value) =>
     .replaceAll('"', "&quot;");
 const today = () => new Date().toLocaleDateString("sv-SE");
 const key = "steps-cet-v1";
-if (window.SEED_WORDS_EXTRA) seedWords.push(...window.SEED_WORDS_EXTRA);
 let db = JSON.parse(localStorage.getItem(key) || "null") || {
   history: [],
   words: [],
