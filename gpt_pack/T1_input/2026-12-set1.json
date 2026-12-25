@@ -1,0 +1,255 @@
+{
+ "paper": "2026-12-set1",
+ "listening": [
+  {
+   "n": 1,
+   "options": [
+    "Attend a family wedding in Bournemouth.",
+    "Stay at the woman's parents' house.",
+    "Visit the woman's parents.",
+    "Rent a beach house near the city centre."
+   ],
+   "ans": "C"
+  },
+  {
+   "n": 2,
+   "options": [
+    "Look online.",
+    "Call the local hotels.",
+    "Ask the woman's sister.",
+    "Contact a travel agent."
+   ],
+   "ans": "A"
+  },
+  {
+   "n": 3,
+   "options": [
+    "They plan to eat all their meals in restaurants.",
+    "They will be staying there for only a few nights.",
+    "They need a place merely to do some cooking.",
+    "They'll spend most of the time at the house of the woman's folks."
+   ],
+   "ans": "D"
+  },
+  {
+   "n": 4,
+   "options": [
+    "Find a hotel with enough rooms.",
+    "Organize a group of many people.",
+    "Pack all the beach things for the children.",
+    "Book tickets for the zoo in advance."
+   ],
+   "ans": "B"
+  },
+  {
+   "n": 5,
+   "options": [
+    "It has failed to meet the delivery deadline.",
+    "It has produced baskets with wrong dimensions.",
+    "It has refused to accept any further orders.",
+    "It has raised its prices without notice."
+   ],
+   "ans": "B"
+  },
+  {
+   "n": 6,
+   "options": [
+    "Whether it can finish the order on time.",
+    "How long it has been in business.",
+    "Whether it has worked with overseas clients.",
+    "Whether it is usually reliable."
+   ],
+   "ans": "D"
+  },
+  {
+   "n": 7,
+   "options": [
+    "The factory will have to lower its price.",
+    "The order will be cancelled altogether.",
+    "All 3,000 baskets will have to be rejected.",
+    "The client will have to accept a small discount."
+   ],
+   "ans": "C"
+  },
+  {
+   "n": 8,
+   "options": [
+    "Wait till she has all the information before emailing it to the client.",
+    "Book the trains and accommodation as soon as possible.",
+    "Call the client to apologize for the delay.",
+    "Inspect the finished baskets before leaving the factory."
+   ],
+   "ans": "A"
+  },
+  {
+   "n": 9,
+   "options": [
+    "It is difficult to achieve in modern life.",
+    "It mainly depends on material wealth.",
+    "It is crucial to being happy.",
+    "It is often confused with ambition."
+   ],
+   "ans": "C"
+  },
+  {
+   "n": 10,
+   "options": [
+    "Being content.",
+    "Losing one's potential.",
+    "Being complacent.",
+    "Blaming external factors."
+   ],
+   "ans": "C"
+  },
+  {
+   "n": 11,
+   "options": [
+    "By comparing ourselves with others.",
+    "By setting increasingly high goals.",
+    "By rewarding ourselves for small successes.",
+    "By working to improve ourselves."
+   ],
+   "ans": "D"
+  },
+  {
+   "n": 12,
+   "options": [
+    "The causes of depression among young adults.",
+    "The benefits of learning to play a musical instrument.",
+    "The best ways to teach children music.",
+    "The role of music in the workplace."
+   ],
+   "ans": "B"
+  },
+  {
+   "n": 13,
+   "options": [
+    "They listened to music.",
+    "They played music.",
+    "They kept a diary of their moods.",
+    "They attended weekly lectures."
+   ],
+   "ans": "B"
+  },
+  {
+   "n": 14,
+   "options": [
+    "It has benefits for almost every activity we engage in.",
+    "It improves only when people listen to music.",
+    "It declines gradually with age.",
+    "It is restricted to musical performance."
+   ],
+   "ans": "A"
+  },
+  {
+   "n": 15,
+   "options": [
+    "Their audio-visual processing became more accurate across other tasks.",
+    "They developed a stronger preference for classical music.",
+    "They scored higher on tests of general intelligence.",
+    "They needed less time to recover from stress."
+   ],
+   "ans": "A"
+  },
+  {
+   "n": 16,
+   "options": [
+    "A slower metabolism always leads to weight gain.",
+    "Aging can be stopped by reducing daily calories.",
+    "Dieting is harmful to people's mental health.",
+    "Calorie restriction may help prolong people’s lives."
+   ],
+   "ans": "D"
+  },
+  {
+   "n": 17,
+   "options": [
+    "It involved too few participants.",
+    "It focused only on older adults.",
+    "It lasted only two years.",
+    "It was carried out on animals."
+   ],
+   "ans": "C"
+  },
+  {
+   "n": 18,
+   "options": [
+    "They are increasing their calorie intake.",
+    "They are ignorant of nutrition science.",
+    "They are of abnormal weight.",
+    "They are unwilling to take exercise."
+   ],
+   "ans": "C"
+  },
+  {
+   "n": 19,
+   "options": [
+    "To make the ice cave more attractive to visitors.",
+    "To protect it from the rising summer heat.",
+    "To measure the depth of the glacier.",
+    "To collect samples of ancient ice."
+   ],
+   "ans": "B"
+  },
+  {
+   "n": 20,
+   "options": [
+    "A catastrophe for its tourist industry.",
+    "A decline in the local population.",
+    "A shortage of drinking water.",
+    "A rise in the price of electricity."
+   ],
+   "ans": "A"
+  },
+  {
+   "n": 21,
+   "options": [
+    "To cool down the ocean surface.",
+    "To protect fish from rising temperatures.",
+    "To speed up the melting of glaciers.",
+    "To add to the mass of sea ice."
+   ],
+   "ans": "D"
+  },
+  {
+   "n": 22,
+   "options": [
+    "To offer advice to those who buy artistic works for the first time.",
+    "To introduce the history of the Bay City Gallery.",
+    "To advertise works by young local artists.",
+    "To explain how paintings are priced and sold."
+   ],
+   "ans": "A"
+  },
+  {
+   "n": 23,
+   "options": [
+    "It makes artworks easier to sell.",
+    "It can be a good resource in figuring out our taste.",
+    "It is replacing traditional art galleries.",
+    "It offers reliable advice on prices."
+   ],
+   "ans": "B"
+  },
+  {
+   "n": 24,
+   "options": [
+    "Those that proved too expensive for her.",
+    "Those that failed to suit her home.",
+    "Those that she bought on impulse.",
+    "Those she didn’t purchase."
+   ],
+   "ans": "D"
+  },
+  {
+   "n": 25,
+   "options": [
+    "The work we buy fits in our home.",
+    "The price we pay is reasonable.",
+    "The artist is well known internationally.",
+    "The gallery offers a discount."
+   ],
+   "ans": "A"
+  }
+ ]
+}

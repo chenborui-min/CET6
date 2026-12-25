@@ -42,8 +42,8 @@ const select = (values, value, action) =>
   `<select onchange="${action}">${values.map((v) => `<option ${v === value ? "selected" : ""}>${esc(v)}</option>`).join("")}</select>`;
 const input = (id, value, placeholder = "") =>
   `<input id="${id}" value="${esc(value)}" placeholder="${esc(placeholder)}">`;
-const names = ["今日", "专项", "背词", "复盘", "学习报告", "资料"];
-const pages = [home, practice, words, review, report, resources];
+const names = ["今日", "专项", "背词", "复盘", "学习报告", "资料", "手册"];
+const pages = [home, practice, words, review, report, resources, handbookPage];
 let page = 0,
   idx,
   d,
@@ -1290,10 +1290,11 @@ function words(extend = false) {
   <details><summary>复习规则</summary>记得后逐步间隔 1、2、4、7、14、28 天。模糊则 12 分钟后复测。忘记后按近期错误负担缩短到 5、3、2 分钟。回忆成功后逐步恢复正常间隔。默认按 60 天冲刺，设置考试日期后以该日为准。跨过考前一天的长间隔会提前到考前一天。</details>`;
 }
 function cardDetails(row) {
-  const entry = wordCards.find(
-    (item) => item[0] === row[0].toLowerCase() && item[1] === row[1],
-  );
   const [word, meaning, part, personal] = row;
+  const gw = gWord(word);
+  const entry = wordCards.find(
+    (item) => item[0] === word.toLowerCase() && item[1] === meaning,
+  );
   const heading =
     '<div class="row"><strong>' +
     esc(word) +
@@ -1305,6 +1306,7 @@ function cardDetails(row) {
       '<div class="lexicon">' +
       heading +
       (personal ? "<p>个人笔记 · " + esc(personal) + "</p>" : "") +
+      gptWordHtml(gw) +
       "</div>"
     );
   }
@@ -1364,7 +1366,8 @@ function cardDetails(row) {
     "</p></div></div>" +
     "<details><summary>词频依据 · 近五年样本命中 " +
     recent +
-    ' 套</summary><small>统计 2016.06 至 2026.06 的 62 份试卷文本，同一词形或连续短语每卷计一次，不区分词义。入选需至少 5 套且自 2021.12 起至少 2 套。按近期覆盖套数自定分级，2–4 中频，5–9 中高频，10 及以上高频。点击英文可听发音。</small> <a href="https://github.com/AndrewYuZhenYu/cet6_exam_questions_txt_collection" target="_blank" rel="noopener">文本来源</a></details></div>'
+    ' 套</summary><small>统计 2016.06 至 2026.06 的 62 份试卷文本，同一词形或连续短语每卷计一次，不区分词义。入选需至少 5 套且自 2021.12 起至少 2 套。按近期覆盖套数自定分级，2–4 中频，5–9 中高频，10 及以上高频。点击英文可听发音。</small> <a href="https://github.com/AndrewYuZhenYu/cet6_exam_questions_txt_collection" target="_blank" rel="noopener">文本来源</a></details></div>' +
+    gptWordHtml(gw)
   );
 }
 function reveal() {
@@ -1436,13 +1439,14 @@ function report() {
   }
   const _stratHtml =
     Object.keys(_strat).length
-      ? "<section><h2>应试技巧回测</h2><p>按听力答题时勾的策略统计首次作答正确率（样本少时仅供参考）。</p>" +
+      ? "<section><h2>应试技巧回测</h2><p>按听力答题时勾的策略统计首次作答正确率（样本少时仅供参考）。</p>" + button("导出回测统计给 GPT（T5）", "exportT5()") +
         Object.entries(_strat).sort((a, b) => b[1].n - a[1].n).map(([k, v]) => `<div class="row line"><span>${esc(k)}</span><span>${v.ok} / ${v.n} · ${Math.round((100 * v.ok) / v.n)}%</span></div>`).join("") +
         "</section>"
       : "<section><h2>应试技巧回测</h2><p>还没有带策略标签的听力记录——做听力时勾选答题依据，这里会按策略统计正确率。</p></section>";
   main.innerHTML =
     skillReport() +
     _stratHtml +
+    gptStrategyHtml() +
     `<section><p>一句话总结：今天做了 ${_todayN} 题（对 ${_todayOk}），累计 ${db.history.length} 题；背词已掌握 ${Object.values(db.levels).filter((v) => v && v.graduated).length} 项。</p></section>` +
     "<h1>学习报告</h1><section><h2>下一周怎么练</h2><p>导出最近 20 次练习、划线、能力记录与规划提示词。到资料页导入 AI 返回的七天计划。</p>" +
     button("导出给 AI · 调整计划", "exportWeek()", "primary") +
@@ -1585,6 +1589,9 @@ function resources() {
   main.innerHTML += realReadHTML();
   main.innerHTML += clozeListHTML();
   main.innerHTML += matchListHTML();
+  main.innerHTML += gptImportHTML();
+  main.innerHTML += glossaryAudit();
+  gptStatus();
 }
 async function loadText(el, target) {
   if (el.files[0]) $(target).value = await el.files[0].text();
@@ -1853,15 +1860,16 @@ function mockSubmit() {
     const el = document.querySelector(`input[name="mq${q.n}"]:checked`);
     const pick = el ? el.value : "";
     if (pick === q.ans) correct++;
-    else if (pick) wrong.push(q.n + "：你选 " + pick + "，正确 " + q.ans + "（" + q.options["ABCD".indexOf(q.ans)] + "）");
+    else if (pick) wrong.push(`<b>${q.n}</b> 你选 ${pick}，正确 ${q.ans}（${esc(q.options["ABCD".indexOf(q.ans)] || "")}）` + explainHtml(key, q.n));
     else blank.push(q.n);
   }
   db.mock = db.mock || {};
   db.mock[key] = { date: today(), score: correct, total: data.length };
   save();
   document.getElementById("mockResult").innerHTML = `<section><h2>${correct} / ${data.length}</h2>` +
-    (wrong.length ? "<p>错题：<br>" + wrong.map(esc).join("<br>") + "</p>" : "") +
-    (blank.length ? "<p>未答：" + blank.join("、") + "</p>" : "") + "</section>";
+    (wrong.length ? '<div style="margin:8px 0"><b>错题</b></div>' + wrong.map((x) => `<div style="margin:8px 0">${x}</div>`).join("") : "") +
+    (blank.length ? "<p>未答：" + blank.join("、") + "</p>" : "") +
+    explainAllHtml(key, data.map((q) => [q.n, q.ans])) + "</section>";
 }
 
 function readSets() {
@@ -1919,7 +1927,7 @@ function readingSubmit() {
     const pick = el ? el.value : "";
     const right = q.options["ABCD".indexOf(q.ans)] || "";
     if (pick === q.ans) correct++;
-    else if (pick) wrong.push(`<b>${q.n}.</b> 你选 ${pick} · 正确 ${q.ans}. ${esc(right)}<br><span class="muted">${esc(q.stem)}</span>`);
+    else if (pick) wrong.push(`<b>${q.n}.</b> 你选 ${pick} · 正确 ${q.ans}. ${esc(right)}<br><span class="muted">${esc(q.stem)}</span>` + explainHtml(key, q.n));
     else blank.push(q.n + "（正确 " + q.ans + "）");
   }
   const id = key + (only ? "-" + only : "");
@@ -1932,6 +1940,7 @@ function readingSubmit() {
     (wrong.length ? "<p>错题：<br>" + wrong.join("<br>") + "</p>" : "") +
     (blank.length ? `<p>未答：${blank.join("、")}</p>` : "") +
     `<details><summary>全部答案</summary><p>${all.map((q) => `<span style="display:inline-block;min-width:3.6em"><b>${q.n}</b> ${q.ans}</span>`).join("")}</p></details>` +
+    explainAllHtml(key, all.map((q) => [q.n, q.ans])) +
     (wrong.length || blank.length ? `<p>${button("再做一遍", "readingExam('" + key + "'," + (only || 0) + ")")}</p>` : "") +
     `</section>`;
   document.getElementById("readResult").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -1991,7 +2000,7 @@ function clozeSubmit() {
     const ans = d.ans[String(n)];
     if (el) el.style.borderColor = pick === ans ? "#2e9e6b" : pick ? "#c0392b" : "";
     if (pick === ans) correct++;
-    else if (pick) wrong.push(`<b>${n}.</b> 你选 ${pick}. ${esc(words[pick] || "")} · 正确 ${ans}. ${esc(words[ans] || "")}`);
+    else if (pick) wrong.push(`<b>${n}.</b> 你选 ${pick}. ${esc(words[pick] || "")} · 正确 ${ans}. ${esc(words[ans] || "")}` + explainHtml(k, n));
     else blank.push(`${n}（正确 ${ans}. ${esc(words[ans] || "")}）`);
   }
   db.clozeMock = db.clozeMock || {};
@@ -2003,6 +2012,7 @@ function clozeSubmit() {
     (wrong.length ? "<p>错题：<br>" + wrong.join("<br>") + "</p>" : "") +
     (blank.length ? `<p>未答：${blank.join("；")}</p>` : "") +
     `<details><summary>全部答案</summary><p>${Object.keys(d.ans).sort().map((n) => `<span style="display:inline-block;min-width:4.6em"><b>${n}</b> ${d.ans[n]}</span>`).join("")}</p></details>` +
+    explainAllHtml(k, Object.entries(d.ans)) +
     (wrong.length || blank.length ? `<p>${button("再做一遍", "clozeExam('" + k + "')")}</p>` : "") +
     `</section>`;
   document.getElementById("clozeResult").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -2041,7 +2051,7 @@ function matchSubmit() {
     const pick = el ? el.value : "";
     if (el) el.style.borderColor = pick === ans ? "#2e9e6b" : pick ? "#c0392b" : "";
     if (pick === ans) correct++;
-    else if (pick) wrong.push(`<b>${n}.</b> 你选 ${pick} · 正确 ${ans}<br><span class="muted">${esc(stem)}</span>`);
+    else if (pick) wrong.push(`<b>${n}.</b> 你选 ${pick} · 正确 ${ans}<br><span class="muted">${esc(stem)}</span>` + explainHtml(k, n));
     else blank.push(`${n}（正确 ${ans}）`);
   }
   db.matchMock = db.matchMock || {};
@@ -2053,6 +2063,7 @@ function matchSubmit() {
     (wrong.length ? "<p>错题：<br>" + wrong.join("<br>") + "</p>" : "") +
     (blank.length ? `<p>未答：${blank.join("、")}</p>` : "") +
     `<details><summary>全部答案</summary><p>${d.qs.map(([n, , a]) => `<span style="display:inline-block;min-width:3.6em"><b>${n}</b> ${a}</span>`).join("")}</p></details>` +
+    explainAllHtml(k, d.qs.map(([n, , a]) => [n, a])) +
     (wrong.length || blank.length ? `<p>${button("再做一遍", "matchExam('" + k + "')")}</p>` : "") +
     `</section>`;
   document.getElementById("matchResult").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -2082,6 +2093,283 @@ function matchListHTML() {
     })
     .join("");
   return `<section><h2>真题段落匹配（33 套 · 330 题）</h2><p>读文章后给 10 个句子各选一个段落字母，交卷判分并列出错题答案。</p><details><summary>展开 33 套（按年份倒序）</summary>${rows}</details></section>`;
+}
+
+function gptStore() {
+  db.gpt = db.gpt || {};
+  return db.gpt;
+}
+function gptBase() {
+  return window.GPT_DATA || {};
+}
+function gExplain(key) {
+  const loc = (gptStore().explain || {})[key];
+  const base = (gptBase().explain || {})[key];
+  return loc || base || [];
+}
+function gTip(type) {
+  const loc = (gptStore().tips || {})[type];
+  const base = (gptBase().tips || {})[type];
+  return loc || base || null;
+}
+function gHandbook() {
+  return gptStore().handbook || gptBase().handbook || null;
+}
+function gStrategy() {
+  return gptStore().strategy || gptBase().strategy || "";
+}
+function gWord(word) {
+  const w = String(word || "").toLowerCase();
+  const loc = gptStore().words || {};
+  const base = gptBase().words || {};
+  return loc[w] || base[w] || loc[word] || base[word] || null;
+}
+function explainHtml(key, qno) {
+  const items = gExplain(key);
+  if (!items.length) return "";
+  const it = items.find((x) => Number(x.qno) === Number(qno));
+  if (!it) return "";
+  let h = '<div class="note" style="margin:6px 0 0;font-size:14px">';
+  if (it.location) h += "<b>定位</b>：" + esc(it.location) + "<br>";
+  if (it.reason) h += "<b>解析</b>：" + esc(it.reason);
+  if (it.distractors && Object.keys(it.distractors).length)
+    h += "<br><b>干扰项</b>：" + Object.entries(it.distractors).map(([k, v]) => esc(k) + " · " + esc(v)).join("；");
+  if (Array.isArray(it.synonyms) && it.synonyms.length)
+    h += "<br><b>同义</b>：" + it.synonyms.map((p) => esc(Array.isArray(p) ? p.join(" = ") : String(p))).join("；");
+  return h + "</div>";
+}
+function explainAllHtml(key, rows) {
+  const items = gExplain(key);
+  if (!items.length) return "";
+  const body = rows
+    .filter(([n]) => items.some((it) => Number(it.qno) === Number(n)))
+    .map(([n, ans]) => `<div style="margin:8px 0"><b>${n}.</b> 答案 ${esc(ans)}${explainHtml(key, n)}</div>`)
+    .join("");
+  return body ? `<details><summary>AI 逐题解析（T1）</summary>${body}</details>` : "";
+}
+function gptWordHtml(gw) {
+  if (!gw) return "";
+  const group = (name, items) => {
+    if (!Array.isArray(items) || !items.length) return "";
+    return (
+      '<div class="lexgroup"><small>' + name + '</small><div>' +
+      items.map((it) => {
+        const term = Array.isArray(it) ? it[0] : String(it);
+        const gloss = Array.isArray(it) ? it[1] || "" : "";
+        return '<button onclick="speak(this.firstElementChild.textContent)"><b>' + esc(term) + "</b> " + esc(gloss) + "</button>";
+      }).join("") + "</div></div>"
+    );
+  };
+  let h = group("同义替换 · T2", gw.synonyms) + group("词组搭配 · T2", gw.phrases) + group("词族 · T2", gw.family);
+  if (gw.example)
+    h += '<div class="lexgroup"><small>例句 · T2</small><div><button onclick="speak(this.textContent)">' + esc(gw.example) + "</button>" + (gw.example_zh ? "<p>" + esc(gw.example_zh) + "</p>" : "") + "</div></div>";
+  return h;
+}
+function gptSummary() {
+  const g = gptStore();
+  return {
+    explain: Object.keys(g.explain || {}).length,
+    tips: Object.keys(g.tips || {}).length,
+    handbook: Boolean(g.handbook),
+    words: Object.keys(g.words || {}).length,
+    strategy: Boolean(g.strategy),
+  };
+}
+function gptStatus() {
+  const el = document.getElementById("gptStatus");
+  if (!el) return;
+  const s = gptSummary();
+  el.innerHTML = `<p class="muted">已导入：T1 解析 ${s.explain} 套 · T2 词条 ${s.words} 个 · T3 技巧 ${s.tips} 个题型 · T4 手册 ${s.handbook ? "有" : "无"} · T5 文案 ${s.strategy ? "有" : "无"}</p>`;
+}
+function gptImportHTML() {
+  return `<section><h2>AI 内容导入（T1–T5）</h2>
+<p>把 GPT 按 <code>gpt_tasks.json</code> 返回的 JSON 贴到这里或选文件；自动识别：T1 真题解析 <code>{paper, items}</code>、T2 词条 <code>{word,...}</code> 或 <code>{words:[...]}</code>、T3 技巧 <code>{type, modules}</code>、T4 手册 <code>{essay_templates,...}</code>、T5 文案 <code>{kind:"strategy-text-v1", text}</code>。输入包在仓库 <code>gpt_pack/</code>。导入内容只存本机（并随「进度备份」导出）。</p>
+<input type="file" accept=".json,.txt,.md" onchange="loadText(this,'gptIn').then(importGpt)">
+<textarea id="gptIn" placeholder="粘贴 GPT 返回的 JSON（单个对象、数组或 {&quot;words&quot;:[...]}）"></textarea>
+${button("检查并导入", "importGpt()", "primary")} ${button("下载已导入的 AI 内容", "download('gpt-data-'+today()+'.json', JSON.stringify(db.gpt||{}, null, 1))")}
+<div id="gptStatus"></div><div id="gptPreview"></div></section>`;
+}
+function importGpt() {
+  let input;
+  try {
+    input = JSON.parse(($("gptIn") || {}).value || "");
+  } catch (e) {
+    return alert("JSON 解析失败：" + e.message);
+  }
+  const g = gptStore();
+  g.explain = g.explain || {};
+  g.tips = g.tips || {};
+  g.words = g.words || {};
+  const log = [], bad = [];
+  const list = Array.isArray(input) ? input : [input];
+  for (const obj of list) {
+    if (!obj || typeof obj !== "object") continue;
+    if (obj.paper && Array.isArray(obj.items)) {
+      if (!obj.items.length || !obj.items.every((it) => it && Number.isFinite(Number(it.qno)) && it.answer && typeof it.reason === "string" && it.reason.trim())) {
+        bad.push(obj.paper + " 的 items 需要每项含 qno/answer/reason");
+      } else {
+        g.explain[obj.paper] = obj.items;
+        log.push("T1 解析：" + obj.paper + " × " + obj.items.length + " 题");
+      }
+    } else if (obj.type && Array.isArray(obj.modules)) {
+      if (!obj.modules.length || !obj.modules.every((m) => m && m.name)) bad.push(obj.type + " 的 modules 需要每项含 name");
+      else {
+        g.tips[obj.type] = obj.modules;
+        log.push("T3 技巧：" + obj.type + " × " + obj.modules.length + " 模块");
+      }
+    } else if (obj.essay_templates || obj.translation_patterns || obj.cheatsheet) {
+      g.handbook = obj;
+      log.push("T4 手册");
+    } else if (obj.kind === "strategy-text-v1" && typeof obj.text === "string") {
+      g.strategy = obj.text;
+      log.push("T5 回测文案");
+    } else if (typeof obj.word === "string") {
+      g.words[obj.word.toLowerCase()] = obj;
+      log.push("T2 词条：" + obj.word);
+    } else if (Array.isArray(obj.words)) {
+      let n = 0;
+      for (const w of obj.words) {
+        if (w && typeof w.word === "string") {
+          g.words[w.word.toLowerCase()] = w;
+          n++;
+        }
+      }
+      log.push("T2 词条 × " + n);
+    } else bad.push("无法识别：" + JSON.stringify(obj).slice(0, 60));
+  }
+  if (!log.length) return alert("没有可导入的内容。\n" + bad.join("\n"));
+  save();
+  if ($("gptPreview"))
+    $("gptPreview").innerHTML = `<div class="good">已导入：<br>${log.map(esc).join("<br>")}</div>` + (bad.length ? `<div class="bad">未识别：<br>${bad.map(esc).join("<br>")}</div>` : "");
+  gptStatus();
+}
+function glossaryRows() {
+  const seen = new Map();
+  for (const r of db.history) {
+    const g = (r.feedback && r.feedback.glossary) || [];
+    for (const row of g) if (Array.isArray(row) && row[0]) seen.set(String(row[0]).toLowerCase(), row);
+  }
+  return [...seen.values()];
+}
+function glossaryAudit() {
+  const rows = glossaryRows();
+  const missing = rows.filter((row) => !wordFor(row[0]));
+  const linked = rows.length - missing.length;
+  return (
+    `<section><h2>错题生词联动检查</h2><p>复盘批改记录过的查词（glossary）共 ${rows.length} 个，已进词库 ${linked} 个${missing.length ? "，缺 " + missing.length + " 个：" : "，没有缺漏。"}</p>` +
+    (missing.length
+      ? missing.map((row) => `<div class="row line"><span><b>${esc(row[0])}</b> ${esc(row[1] || "")} ${esc(row[2] || "")}</span></div>`).join("") +
+        button("把缺失的 " + missing.length + " 个加入个人词库", "addMissingGlossary()", "primary")
+      : "") +
+    `</section>`
+  );
+}
+function addMissingGlossary() {
+  let n = 0;
+  for (const row of glossaryRows()) {
+    if (wordFor(row[0])) continue;
+    db.words.push(row);
+    addLookups({ work: { lookups: [row[0]] } });
+    n++;
+  }
+  save();
+  alert("已加入 " + n + " 个生词，背词页会按遗忘曲线安排复习。");
+  resources();
+}
+function exportT5() {
+  const strat = {}, byType = {}, conf = {};
+  for (const r of db.history) {
+    const t = types[r.task.type] || "其他";
+    byType[t] = byType[t] || { n: 0, ok: 0 };
+    byType[t].n++;
+    if (r.correct) byType[t].ok++;
+    for (const tg of (r.work && r.work.tags) || []) {
+      strat[tg] = strat[tg] || { n: 0, ok: 0 };
+      strat[tg].n++;
+      if (r.correct) strat[tg].ok++;
+    }
+    const c = r.work && r.work.confidence;
+    if (c) {
+      conf[c] = conf[c] || { n: 0, ok: 0 };
+      conf[c].n++;
+      if (r.correct) conf[c].ok++;
+    }
+  }
+  const data = {
+    kind: "strategy-stats-v1",
+    exported: today(),
+    total: db.history.length,
+    by_strategy: Object.entries(strat).map(([k, v]) => ({ strategy: k, ...v })),
+    by_type: Object.entries(byType).map(([k, v]) => ({ type: k, ...v })),
+    confidence: Object.entries(conf).map(([k, v]) => ({ level: k, ...v })),
+    word_stats: {
+      learned: Object.values(db.levels).filter((v) => v && v.attempts).length,
+      mastered: Object.values(db.levels).filter((v) => v && v.graduated).length,
+    },
+  };
+  download("T5-stats-" + today() + ".json", JSON.stringify(data, null, 1));
+  alert('已导出统计 JSON。发给 GPT 按 gpt_tasks.json 的 T5 产出 {"kind":"strategy-text-v1","text":"..."}，再回资料页导入。');
+}
+function gptStrategyHtml() {
+  const t = gStrategy();
+  return t ? `<section><h2>AI 回测结论（T5）</h2><p>${esc(t).replace(/\n/g, "<br>")}</p></section>` : "";
+}
+function handbookPage() {
+  const hb = gHandbook();
+  const tipsHtml = types
+    .map((t, i) => {
+      const mods = gTip(t);
+      const base = `<p class="muted">基线提示：${esc(tips[i])}</p>`;
+      if (!mods) return `<details><summary><b>${esc(t)}</b> · 暂无 GPT 技巧模块（T3 未导入）</summary>${base}</details>`;
+      return (
+        `<details open><summary><b>${esc(t)}</b> · ${mods.length} 个技巧模块</summary>` +
+        mods
+          .map(
+            (m) =>
+              `<div class="line"><b>${esc(m.name)}</b><p>${esc(m.purpose || "")}</p>` +
+              (Array.isArray(m.steps) && m.steps.length ? "<ol>" + m.steps.map((x) => `<li>${esc(x)}</li>`).join("") + "</ol>" : "") +
+              (m.demo ? `<div class="note">例：${esc(m.demo)}</div>` : "") +
+              (m.practice ? `<div class="good">练：${esc(m.practice)}</div>` : "") +
+              `</div>`,
+          )
+          .join("") +
+        `</details>`
+      );
+    })
+    .join("");
+  let hbHtml;
+  if (!hb) {
+    hbHtml = `<section><h2>速记手册</h2><p>还没有 T4 手册内容（essay_templates / translation_patterns / cheatsheet）。到「资料」→「AI 内容导入（T1–T5）」粘贴 handbook.json。</p></section>`;
+  } else {
+    const tpl = (hb.essay_templates || [])
+      .map(
+        (x) =>
+          `<details><summary><b>${esc(x.name)}</b></summary>` +
+          (x.template ? `<pre>${esc(x.template)}</pre>` : "") +
+          ((x.arguments || []).length ? "<p>理由：</p><ul>" + x.arguments.map((a) => `<li>${esc(a)}</li>`).join("") + "</ul>" : "") +
+          ((x.themes || []).length ? "<p>适用主题：" + x.themes.map(esc).join(" / ") + "</p>" : "") +
+          `</details>`,
+      )
+      .join("");
+    const tr = (hb.translation_patterns || [])
+      .map(
+        (x) =>
+          `<details><summary><b>${esc(x.name)}</b></summary>` +
+          ((x.patterns || []).length ? "<ul>" + x.patterns.map((p) => `<li>${esc(p)}</li>`).join("") + "</ul>" : "") +
+          ((x.words || []).length ? "<p>词汇：" + x.words.map(esc).join(" · ") + "</p>" : "") +
+          `</details>`,
+      )
+      .join("");
+    const cs = (hb.cheatsheet || []).map((x) => `<div class="line">${esc(x)}</div>`).join("");
+    hbHtml =
+      `<section><h2>速记手册 · 作文模板</h2>${tpl || '<p class="muted">无</p>'}</section>` +
+      `<section><h2>速记手册 · 翻译句式</h2>${tr || '<p class="muted">无</p>'}</section>` +
+      `<section><h2>速记手册 · 考前清单</h2>${cs || '<p class="muted">无</p>'}</section>`;
+  }
+  main.innerHTML =
+    `<h1>手册与技巧课堂</h1><p class="muted">6 个题型的技巧模块来自 T3，下面手册来自 T4；未导入时显示基线短提示。导入入口在「资料」。</p>` +
+    `<section><h2>技巧课堂（按题型）</h2>${tipsHtml}</section>` +
+    hbHtml;
 }
 
 function realListenHTML() {

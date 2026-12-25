@@ -1,0 +1,255 @@
+{
+ "paper": "2026-12-set2",
+ "listening": [
+  {
+   "n": 1,
+   "options": [
+    "Signing an online petition against the company.",
+    "Boycotting a beverage company's products.",
+    "Demanding a refund from the seller.",
+    "Calling for stricter advertising rules."
+   ],
+   "ans": "B"
+  },
+  {
+   "n": 2,
+   "options": [
+    "The drink tasted worse than advertised.",
+    "The actor they hired was a bit of a hypocrite.",
+    "The price of the product had risen sharply.",
+    "The company had broken its promise to workers."
+   ],
+   "ans": "B"
+  },
+  {
+   "n": 3,
+   "options": [
+    "Bought a luxury apartment.",
+    "Started a charity foundation.",
+    "Renovated his residence.",
+    "Moved to a coastal city."
+   ],
+   "ans": "C"
+  },
+  {
+   "n": 4,
+   "options": [
+    "A drop in sales.",
+    "A public apology.",
+    "A court fine.",
+    "Some scrutiny."
+   ],
+   "ans": "D"
+  },
+  {
+   "n": 5,
+   "options": [
+    "The decline in students' reading habits.",
+    "The growing popularity of audiobooks.",
+    "The importance of reading classical literature.",
+    "The difficulty of publishing academic books."
+   ],
+   "ans": "C"
+  },
+  {
+   "n": 6,
+   "options": [
+    "It helps students remember historical facts.",
+    "It is conducive to developing critical thinking.",
+    "It makes students more competitive in exams.",
+    "It strengthens their ability to memorize vocabulary."
+   ],
+   "ans": "B"
+  },
+  {
+   "n": 7,
+   "options": [
+    "Whether they are more important than others.",
+    "Whether they are largely determined by birth.",
+    "Whether they can be developed after adulthood.",
+    "Whether they should be measured by standard tests."
+   ],
+   "ans": "A"
+  },
+  {
+   "n": 8,
+   "options": [
+    "All types of intelligence.",
+    "Only the types valued by employers.",
+    "The types that can be measured by exams.",
+    "A combination chosen by the students themselves."
+   ],
+   "ans": "A"
+  },
+  {
+   "n": 9,
+   "options": [
+    "It can be easily faked.",
+    "It is mostly a matter of instinct.",
+    "It requires no training at all.",
+    "It implies action."
+   ],
+   "ans": "D"
+  },
+  {
+   "n": 10,
+   "options": [
+    "Keep their feelings to themselves.",
+    "Offer help to others first.",
+    "Receive help.",
+    "Work harder to overcome difficulties."
+   ],
+   "ans": "C"
+  },
+  {
+   "n": 11,
+   "options": [
+    "Patience.",
+    "Honesty.",
+    "Curiosity.",
+    "Compassion."
+   ],
+   "ans": "D"
+  },
+  {
+   "n": 12,
+   "options": [
+    "Higher household income is closely linked to better health in men.",
+    "The health gap between high and low earners is narrowing.",
+    "High-earning women are more likely to suffer it.",
+    "There is a greater chance for higher earning male workers to suffer it."
+   ],
+   "ans": "D"
+  },
+  {
+   "n": 13,
+   "options": [
+    "It results mainly from genetic factors.",
+    "It is the leading global cause of premature death.",
+    "It affects women more severely than men.",
+    "It has been exaggerated by the media."
+   ],
+   "ans": "B"
+  },
+  {
+   "n": 14,
+   "options": [
+    "It only covered urban households.",
+    "Its findings were later questioned.",
+    "Its results varied by gender.",
+    "Its data came from a single country."
+   ],
+   "ans": "C"
+  },
+  {
+   "n": 15,
+   "options": [
+    "The correlation in women between higher household income and unhealthier lifestyles.",
+    "The correlation in men between lower household income and unhealthier lifestyles.",
+    "The correlation in men between higher household income and unhealthier lifestyles.",
+    "The correlation in women between lower household income and unhealthier lifestyles."
+   ],
+   "ans": "C"
+  },
+  {
+   "n": 16,
+   "options": [
+    "Emotional intelligence.",
+    "Technical expertise.",
+    "A strong sense of competition.",
+    "Strict self-discipline."
+   ],
+   "ans": "A"
+  },
+  {
+   "n": 17,
+   "options": [
+    "They actually boost productivity.",
+    "They usually cause conflicts.",
+    "They lower employees' morale.",
+    "They slow down decision-making."
+   ],
+   "ans": "A"
+  },
+  {
+   "n": 18,
+   "options": [
+    "To meet legal requirements.",
+    "To cut down on labor costs.",
+    "To encourage internal competition.",
+    "To put their emotional brain at ease."
+   ],
+   "ans": "D"
+  },
+  {
+   "n": 19,
+   "options": [
+    "Cutting out all fats from the diet.",
+    "Drinking more fruit juice.",
+    "Taking in minimal saturated fats.",
+    "Exercising more intensely."
+   ],
+   "ans": "C"
+  },
+  {
+   "n": 20,
+   "options": [
+    "The popularity of vitamin supplements.",
+    "The conflicts between dietary guidelines.",
+    "The benefits of a plant-based diet.",
+    "The differences between the effects of whole foods and single-nutrients."
+   ],
+   "ans": "D"
+  },
+  {
+   "n": 21,
+   "options": [
+    "It was better than supplements.",
+    "It was no different from supplements.",
+    "It was more expensive than expected.",
+    "It was harder to obtain."
+   ],
+   "ans": "A"
+  },
+  {
+   "n": 22,
+   "options": [
+    "The history of household cleaning.",
+    "Antibacterial wipes' effects on kitchen surfaces.",
+    "The dangers of using bleach at home.",
+    "How to choose environmentally friendly products."
+   ],
+   "ans": "B"
+  },
+  {
+   "n": 23,
+   "options": [
+    "It may cause skin allergies.",
+    "It leaves a strong chemical odour.",
+    "Its ingredients could break down cell walls.",
+    "Its production consumes too much water."
+   ],
+   "ans": "C"
+  },
+  {
+   "n": 24,
+   "options": [
+    "Germs exist everywhere in the home and repopulate rapidly.",
+    "Germs are mainly spread through food.",
+    "Most household germs do no harm at all.",
+    "Germs survive longer on wood than on plastic."
+   ],
+   "ans": "A"
+  },
+  {
+   "n": 25,
+   "options": [
+    "Use bleach.",
+    "Use soap and water.",
+    "Use antibacterial wipes twice a day.",
+    "Use alcohol-based hand sanitizer."
+   ],
+   "ans": "B"
+  }
+ ]
+}

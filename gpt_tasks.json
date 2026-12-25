@@ -4,13 +4,26 @@
     "单题批改 feedback": {
       "kind": "review-v1 | preview-v1",
       "id": "题目 id（导出文件里有）",
-      "skills": [{ "name": "能力名（原样保留）", "level": "掌握 | 需练习 | 未记录", "reason": "依据" }],
+      "skills": [
+        {
+          "name": "能力名（原样保留）",
+          "level": "掌握 | 需练习 | 未记录",
+          "reason": "依据"
+        }
+      ],
       "analysis": "中文讲解：方法+改进步骤",
       "practice": "一道可以直接练的同类小题",
       "focus": "题型名",
       "review": true,
       "drills": [],
-      "glossary": [["word", "中文释义", "词性", "同义替换"]]
+      "glossary": [
+        [
+          "word",
+          "中文释义",
+          "词性",
+          "同义替换"
+        ]
+      ]
     }
   },
   "任务清单": [
@@ -22,15 +35,29 @@
       "输出文件": "explanations/<卷名>.json",
       "字段": {
         "paper": "2024-06-set1",
-        "items": [{
-          "qno": 1,
-          "answer": "B",
-          "location": "录音第2轮，女士说 …",
-          "reason": "中文一句话解释为什么选 B",
-          "distractors": { "A": "为什么错", "C": "为什么错", "D": "为什么错" },
-          "synonyms": [["pending", "to be done"]]
-        }]
-      }
+        "items": [
+          {
+            "qno": 1,
+            "answer": "B",
+            "location": "录音第2轮，女士说 …",
+            "reason": "中文一句话解释为什么选 B",
+            "distractors": {
+              "A": "为什么错",
+              "C": "为什么错",
+              "D": "为什么错"
+            },
+            "synonyms": [
+              [
+                "pending",
+                "to be done"
+              ]
+            ]
+          }
+        ]
+      },
+      "输入文件": "gpt_pack/T1_input/<paper>.json（含 listening[25]、cloze、match、reading[2篇]；4 套带 listening_transcript）",
+      "要求": "items 的 qno 覆盖该卷的题号（听力 1-25 / 选词 26-35 / 匹配 36-45 / 仔细 46-55 任一子集即可）；answer 必须与输入里该题 ans 一致，不得改答案；location 引原文短语。",
+      "回传": "资料→AI 内容导入（T1–T5）"
     },
     {
       "id": "T2_词库内容",
@@ -42,12 +69,25 @@
         "word": "decline",
         "meaning": "下降；拒绝",
         "part": "v/n",
-        "synonyms": ["fall", "drop", "decrease"],
-        "phrases": ["decline by", "in decline"],
-        "family": ["declining", "declined"],
+        "synonyms": [
+          "fall",
+          "drop",
+          "decrease"
+        ],
+        "phrases": [
+          "decline by",
+          "in decline"
+        ],
+        "family": [
+          "declining",
+          "declined"
+        ],
         "example": "Sales declined by 5% last year.",
         "example_zh": "去年销售额下降了5%。"
-      }
+      },
+      "输入文件": "gpt_pack/T2_input_words.json（1579 词：word/meaning/part/tier/total_sets/recent_sets）",
+      "回传格式": "JSON 数组，或 {\"words\":[...]}；每项至少含 word（小写）+ meaning/part/synonyms/phrases/family/example/example_zh。",
+      "回传": "资料→AI 内容导入（T1–T5）"
     },
     {
       "id": "T3_技巧教学",
@@ -57,14 +97,22 @@
       "输出文件": "tips/<题型>.json",
       "字段": {
         "type": "听力",
-        "modules": [{
-          "name": "选项预读训练",
-          "purpose": "…",
-          "steps": ["步骤1", "步骤2"],
-          "demo": "一个例子",
-          "practice": "一道练习（可直接做成题目 JSON）"
-        }]
-      }
+        "modules": [
+          {
+            "name": "选项预读训练",
+            "purpose": "…",
+            "steps": [
+              "步骤1",
+              "步骤2"
+            ],
+            "demo": "一个例子",
+            "practice": "一道练习（可直接做成题目 JSON）"
+          }
+        ]
+      },
+      "输入文件": "gpt_pack/T3_input_tips.json（6 题型 + 现有短提示 + 批改标准）",
+      "回传格式": "{\"type\":\"听力\",\"modules\":[{\"name\",\"purpose\",\"steps\":[\"...\"],\"demo\",\"practice\"}]}；每个题型 2-5 个模块。",
+      "回传": "资料→AI 内容导入（T1–T5）"
     },
     {
       "id": "T4_作文翻译模板与速记手册",
@@ -72,17 +120,48 @@
       "交给": "GPT",
       "输出文件": "handbook/handbook.json",
       "字段": {
-        "essay_templates": [{ "name": "现象分析", "template": "…", "arguments": ["…"], "themes": ["…"] }],
-        "translation_patterns": [{ "name": "中国传统文化", "patterns": ["…"], "words": ["…"] }],
-        "cheatsheet": ["听力策略…", "阅读策略…", "作文策略…"]
-      }
+        "essay_templates": [
+          {
+            "name": "现象分析",
+            "template": "…",
+            "arguments": [
+              "…"
+            ],
+            "themes": [
+              "…"
+            ]
+          }
+        ],
+        "translation_patterns": [
+          {
+            "name": "中国传统文化",
+            "patterns": [
+              "…"
+            ],
+            "words": [
+              "…"
+            ]
+          }
+        ],
+        "cheatsheet": [
+          "听力策略…",
+          "阅读策略…",
+          "作文策略…"
+        ]
+      },
+      "输入文件": "gpt_pack/T4_input_topics.json（33 套翻译中文原文 + 作文 Directions，用于提炼常考主题）",
+      "回传格式": "单个 handbook 对象，含三个键：essay_templates（[{name,template,arguments,themes}]）、translation_patterns（[{name,patterns,words}]）、cheatsheet（字符串数组）",
+      "回传": "资料→AI 内容导入（T1–T5）"
     },
     {
       "id": "T5_策略回测文案",
       "优先级": "P1",
       "交给": "GPT",
       "输入": "我这边导出的策略回测统计 JSON（按策略/把握度分桶的正确率）",
-      "输出": "一段中文结论 + 下一步建议"
+      "输出": "一段中文结论 + 下一步建议",
+      "输入文件": "gpt_pack/T5_input_template.json（结构）；真实数据从网页「学习报告」→「导出回测统计给 GPT（T5）」得到 strategy-stats-v1 JSON",
+      "回传格式": "{\"kind\":\"strategy-text-v1\",\"text\":\"一段中文结论 + 下一步建议（2-3 条要点，<=200字）\"}",
+      "回传": "资料→AI 内容导入（T1–T5）"
     }
   ],
   "我（Hermes）这边接着做的": [
@@ -91,5 +170,7 @@
     "继续补更多年份听力音频",
     "页面代码：模拟考试流程、技巧教学模块挂载、速记手册页面、错题生词联动检查",
     "把 GPT 给的 JSON 导入/落盘"
-  ]
+  ],
+  "输入包目录": "gpt_pack/（README.md 有总览；T1_input/<paper>.json 共 35 套；T2_input_words.json 1579 词；T3_input_tips.json 6 题型；T4_input_topics.json 33 套作文/翻译题；T5_input_template.json）",
+  "回传方式": "网页「资料」→「AI 内容导入（T1–T5）」粘贴或选文件即可（自动识别并展示：T1 解析会出现在各模考判分页的错题与「AI 逐题解析」里；T2 出现在背词卡片；T3/T4 在新增的「手册」页；T5 在学习报告）。也可把 stdout 存成文件，由 Hermes 落盘进 gpt_data.js。"
 }

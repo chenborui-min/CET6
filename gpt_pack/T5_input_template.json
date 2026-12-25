@@ -1,0 +1,38 @@
+{
+ "说明": "把页面「学习报告」里导出的统计或下面 sample 的结构发给 GPT；我们这边的导出函数会生成同结构 JSON。",
+ "sample": {
+  "listening_first_tries": {
+   "total": 0,
+   "correct": 0
+  },
+  "by_strategy": [
+   {
+    "strategy": "听到原词",
+    "n": 0,
+    "ok": 0
+   }
+  ],
+  "by_type": [
+   {
+    "type": "听力",
+    "n": 0,
+    "ok": 0
+   }
+  ],
+  "confidence": [
+   {
+    "level": "有把握",
+    "n": 0,
+    "ok": 0
+   }
+  ],
+  "word_stats": {
+   "learned": 0,
+   "mastered": 0
+  }
+ },
+ "expected_output": {
+  "kind": "strategy-text-v1",
+  "text": "一段中文结论 + 下一步建议（可含 2-3 条要点，<=200字）"
+ }
+}
