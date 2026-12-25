@@ -268,6 +268,8 @@ function practice() {
       .join("");
   main.innerHTML += realListenHTML();
   main.innerHTML += realReadHTML();
+  main.innerHTML += clozeListHTML();
+  main.innerHTML += matchListHTML();
 }
 function all() {
   return bank.concat(db.custom);
@@ -1581,6 +1583,8 @@ function resources() {
   main.innerHTML += gistHTML();
   main.innerHTML += realListenHTML();
   main.innerHTML += realReadHTML();
+  main.innerHTML += clozeListHTML();
+  main.innerHTML += matchListHTML();
 }
 async function loadText(el, target) {
   if (el.files[0]) $(target).value = await el.files[0].text();
@@ -1949,6 +1953,135 @@ function realReadHTML() {
     })
     .join("");
   return `<section><h2>真题仔细阅读（33 套 · 66 篇 · 330 题）</h2><p>可选整套 10 题模考，也可单篇 5 题。交卷后判分、列错题、给正确答案；成绩保存在本机进度里。</p><details><summary>展开 33 套（按年份倒序）</summary>${rows}</details></section>`;
+}
+
+function setLabel(k) {
+  const m = /^(\d{4})-(\d{2})-set(\d)$/.exec(k);
+  return m ? m[1] + "年" + (m[2] === "06" ? "6" : "12") + "月 第" + m[3] + "套" : k;
+}
+function clozeExam(k) {
+  const d = (window.REAL_CLOZE || {})[k];
+  if (!d) return;
+  window._clozeKey = k;
+  const prev = (db.clozeMock || {})[k];
+  const bank = d.bank
+    .map(([l, w]) => `<span style="display:inline-block;min-width:6.6em;margin:5px 8px 5px 0"><b>${l}.</b> ${esc(w)}</span>`)
+    .join("");
+  const body = esc(d.p).replace(/__(2[6-9]|3[0-5])__/g, (m, n) => `<select name="cq${n}" style="padding:1px 5px;border-radius:7px;margin:0 1px;font-size:15px"><option value="">${n}</option>${d.bank.map(([l]) => `<option value="${l}">${l}</option>`).join("")}</select>`);
+  main.innerHTML =
+    `<div class="row"><h1>选词填空 · ${esc(setLabel(k))}</h1>${button("← 返回", "go(1)")}</div>` +
+    `<section><p>10 题（26–35）· 15 选 10 · 每题 1 分 · 建议 10 分钟${prev ? " · 上次 " + prev.score + "/" + prev.total + "（" + prev.date + "）" : ""}</p>` +
+    `<p class="muted">备选词库（点击空白处下拉选字母，词库里的词可代入试读）</p><div>${bank}</div></section>` +
+    `<section class="paper" style="font-size:17px">${body}</section>` +
+    `<p>${button("交卷判分", "clozeSubmit()", "primary")} ${button("← 返回", "go(1)")}</p><div id="clozeResult"></div>`;
+  window.scrollTo(0, 0);
+}
+function clozeSubmit() {
+  const k = window._clozeKey;
+  const d = (window.REAL_CLOZE || {})[k];
+  if (!d) return;
+  const words = {};
+  for (const [l, w] of d.bank) words[l] = w;
+  let correct = 0;
+  const wrong = [],
+    blank = [];
+  for (let n = 26; n <= 35; n++) {
+    const el = document.querySelector(`select[name="cq${n}"]`);
+    const pick = el ? el.value : "";
+    const ans = d.ans[String(n)];
+    if (el) el.style.borderColor = pick === ans ? "#2e9e6b" : pick ? "#c0392b" : "";
+    if (pick === ans) correct++;
+    else if (pick) wrong.push(`<b>${n}.</b> 你选 ${pick}. ${esc(words[pick] || "")} · 正确 ${ans}. ${esc(words[ans] || "")}`);
+    else blank.push(`${n}（正确 ${ans}. ${esc(words[ans] || "")}）`);
+  }
+  db.clozeMock = db.clozeMock || {};
+  const old = db.clozeMock[k];
+  db.clozeMock[k] = { date: today(), score: correct, total: 10, best: Math.max(correct, old ? old.best || 0 : 0) };
+  save();
+  document.getElementById("clozeResult").innerHTML =
+    `<section><h2>${correct} / 10</h2>` +
+    (wrong.length ? "<p>错题：<br>" + wrong.join("<br>") + "</p>" : "") +
+    (blank.length ? `<p>未答：${blank.join("；")}</p>` : "") +
+    `<details><summary>全部答案</summary><p>${Object.keys(d.ans).sort().map((n) => `<span style="display:inline-block;min-width:4.6em"><b>${n}</b> ${d.ans[n]}</span>`).join("")}</p></details>` +
+    (wrong.length || blank.length ? `<p>${button("再做一遍", "clozeExam('" + k + "')")}</p>` : "") +
+    `</section>`;
+  document.getElementById("clozeResult").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+function matchExam(k) {
+  const d = (window.REAL_MATCH || {})[k];
+  if (!d) return;
+  window._matchKey = k;
+  const prev = (db.matchMock || {})[k];
+  const top = d.paras[d.paras.length - 1][0].charCodeAt(0);
+  let letters = "";
+  for (let c = 65; c <= top; c++) letters += String.fromCharCode(c);
+  const opts = '<option value="">—</option>' + letters.split("").map((l) => `<option>${l}</option>`).join("");
+  main.innerHTML =
+    `<div class="row"><h1>段落匹配 · ${esc(setLabel(k))}</h1>${button("← 返回", "go(1)")}</div>` +
+    `<section><p>10 题（36–45）· ${d.paras.length} 段 · 每题 1 分 · 建议 15 分钟${prev ? " · 上次 " + prev.score + "/" + prev.total + "（" + prev.date + "）" : ""}</p>${d.title ? `<p><b>${esc(d.title)}</b></p>` : ""}<p class="muted">每题在右侧下拉框选段落字母（A–${String.fromCharCode(top)}）；同一段可被选多次。</p></section>` +
+    `<details open><summary>文章（${d.paras.length} 段，点此收起/展开）</summary><section class="paper" style="font-size:16px;max-height:48vh">${d.paras.map(([l, t]) => `<p><b>${l}.</b> ${esc(t)}</p>`).join("")}</section></details>` +
+    `<section>${d.qs
+      .map(
+        ([n, stem]) =>
+          `<div class="row line"><span style="flex:1;min-width:240px"><b>${n}.</b> ${esc(stem)}</span><select name="pmq${n}">${opts}</select></div>`,
+      )
+      .join("")}</section>` +
+    `<p>${button("交卷判分", "matchSubmit()", "primary")} ${button("← 返回", "go(1)")}</p><div id="matchResult"></div>`;
+  window.scrollTo(0, 0);
+}
+function matchSubmit() {
+  const k = window._matchKey;
+  const d = (window.REAL_MATCH || {})[k];
+  if (!d) return;
+  let correct = 0;
+  const wrong = [],
+    blank = [];
+  for (const [n, stem, ans] of d.qs) {
+    const el = document.querySelector(`select[name="pmq${n}"]`);
+    const pick = el ? el.value : "";
+    if (el) el.style.borderColor = pick === ans ? "#2e9e6b" : pick ? "#c0392b" : "";
+    if (pick === ans) correct++;
+    else if (pick) wrong.push(`<b>${n}.</b> 你选 ${pick} · 正确 ${ans}<br><span class="muted">${esc(stem)}</span>`);
+    else blank.push(`${n}（正确 ${ans}）`);
+  }
+  db.matchMock = db.matchMock || {};
+  const old = db.matchMock[k];
+  db.matchMock[k] = { date: today(), score: correct, total: 10, best: Math.max(correct, old ? old.best || 0 : 0) };
+  save();
+  document.getElementById("matchResult").innerHTML =
+    `<section><h2>${correct} / 10</h2>` +
+    (wrong.length ? "<p>错题：<br>" + wrong.join("<br>") + "</p>" : "") +
+    (blank.length ? `<p>未答：${blank.join("、")}</p>` : "") +
+    `<details><summary>全部答案</summary><p>${d.qs.map(([n, , a]) => `<span style="display:inline-block;min-width:3.6em"><b>${n}</b> ${a}</span>`).join("")}</p></details>` +
+    (wrong.length || blank.length ? `<p>${button("再做一遍", "matchExam('" + k + "')")}</p>` : "") +
+    `</section>`;
+  document.getElementById("matchResult").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+function clozeListHTML() {
+  const D = window.REAL_CLOZE || {};
+  const keys = Object.keys(D);
+  if (!keys.length) return "";
+  const M = db.clozeMock || {};
+  const rows = keys
+    .map((k) => {
+      const a = M[k];
+      return `<div class="row line" style="margin:0"><span><b>${esc(setLabel(k))}</b><br><small class="muted">15 选 10 · 10 题${a ? " · 上次 " + a.score + "/10" + (a.best > a.score ? " · 最佳 " + a.best : "") : ""}</small></span>${button("选词填空", "clozeExam('" + k + "')", "primary")}</div>`;
+    })
+    .join("");
+  return `<section><h2>真题选词填空（33 套 · 330 空）</h2><p>可选词库 15 个词里挑 10 个填空，交卷判分、列错题并给正确答案。</p><details><summary>展开 33 套（按年份倒序）</summary>${rows}</details></section>`;
+}
+function matchListHTML() {
+  const D = window.REAL_MATCH || {};
+  const keys = Object.keys(D);
+  if (!keys.length) return "";
+  const M = db.matchMock || {};
+  const rows = keys
+    .map((k) => {
+      const a = M[k];
+      return `<div class="row line" style="margin:0"><span><b>${esc(setLabel(k))}</b><br><small class="muted">${D[k].paras.length} 段 · 10 题${a ? " · 上次 " + a.score + "/10" + (a.best > a.score ? " · 最佳 " + a.best : "") : ""}</small></span>${button("段落匹配", "matchExam('" + k + "')", "primary")}</div>`;
+    })
+    .join("");
+  return `<section><h2>真题段落匹配（33 套 · 330 题）</h2><p>读文章后给 10 个句子各选一个段落字母，交卷判分并列出错题答案。</p><details><summary>展开 33 套（按年份倒序）</summary>${rows}</details></section>`;
 }
 
 function realListenHTML() {
