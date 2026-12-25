@@ -172,5 +172,5 @@
     "把 GPT 给的 JSON 导入/落盘"
   ],
   "输入包目录": "gpt_pack/（README.md 有总览；T1_input/<paper>.json 共 35 套；T2_input_words.json 1579 词；T3_input_tips.json 6 题型；T4_input_topics.json 33 套作文/翻译题；T5_input_template.json）",
-  "回传方式": "网页「资料」→「AI 内容导入（T1–T5）」粘贴或选文件即可（自动识别并展示：T1 解析会出现在各模考判分页的错题与「AI 逐题解析」里；T2 出现在背词卡片；T3/T4 在新增的「手册」页；T5 在学习报告）。也可把 stdout 存成文件，由 Hermes 落盘进 gpt_data.js。"
+  "回传方式": "网页「资料」→「AI 内容导入（T1–T5）」粘贴或选文件即可（自动识别并展示：T1 解析会出现在各模考判分页的错题与「AI 逐题解析」里；T2 出现在背词卡片；T3/T4 在新增的「手册」页；T5 在学习报告）；或把 JSON 存进 F:\\英语\\gpt_return\\，运行 E:\\sagiri-lab\\scripts\\cet6_gpt_to_data.py 落盘进 gpt_data.js（gpt_pack/README.md 有说明）。"
 }

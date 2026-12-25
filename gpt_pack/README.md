@@ -23,3 +23,10 @@
 - 中文，直白、不套话；每题 reason 1-2 句，distractors 只写错误原因关键词；不要重复题干。
 - 严禁编造原文里没有的定位句；location 要引原文短语。
 - 所有例句要短（<=15 词）并附中文。
+
+
+## 落盘（可选，不只在浏览器里）
+把回传 JSON 放进 `F:\英语\gpt_return\`（任意子目录/文件名），运行
+`python3 E:\sagiri-lab\scripts\cet6_gpt_to_data.py`
+脚本按结构识别 T1–T5 并合并写进 `F:\英语\gpt_data.js`（同时复制到 `E:\cet6_repo\`），git push 后手机/其它设备打开页面就带着内容。
+`gpt_data.js` 是全局兜底数据；浏览器「资料」里导入的内容存在本机 `db.gpt`，同名时本机优先。
