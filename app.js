@@ -267,6 +267,7 @@ function practice() {
       )
       .join("");
   main.innerHTML += realListenHTML();
+  main.innerHTML += realReadHTML();
 }
 function all() {
   return bank.concat(db.custom);
@@ -1579,6 +1580,7 @@ function resources() {
  <input type="file" accept=".json" onchange="restore(this)"></section>`;
   main.innerHTML += gistHTML();
   main.innerHTML += realListenHTML();
+  main.innerHTML += realReadHTML();
 }
 async function loadText(el, target) {
   if (el.files[0]) $(target).value = await el.files[0].text();
@@ -1856,6 +1858,97 @@ function mockSubmit() {
   document.getElementById("mockResult").innerHTML = `<section><h2>${correct} / ${data.length}</h2>` +
     (wrong.length ? "<p>错题：<br>" + wrong.map(esc).join("<br>") + "</p>" : "") +
     (blank.length ? "<p>未答：" + blank.join("、") + "</p>" : "") + "</section>";
+}
+
+function readSets() {
+  return window.REAL_READ || [];
+}
+function readTitle(key) {
+  const s = readSets().find((x) => x.key === key);
+  return s ? s.title : key;
+}
+function readingExam(key, only) {
+  const s = readSets().find((x) => x.key === key);
+  if (!s) return;
+  window._readKey = key;
+  window._readOnly = only || 0;
+  const parts = only ? s.parts.filter((_, i) => i + 1 === only) : s.parts;
+  const total = parts.reduce((a, p) => a + p.qs.length, 0);
+  const prev = (db.readMock || {})[key + (only ? "-" + only : "")];
+  main.innerHTML =
+    `<div class="row"><h1>仔细阅读 · ${esc(s.title)}${only ? " · Passage " + only : ""}</h1>${button("← 返回", "go(1)")}</div>` +
+    `<section><p>${parts.length} 篇 · ${total} 题 · 每题 1 分 · 建议 ${only ? 8 : 15} 分钟${prev ? " · 上次 " + prev.score + "/" + prev.total + "（" + prev.date + "）" : ""}</p><p class="muted">原文与题目均来自核对过的真题页面（英语真题网），答案已逐题校对。</p></section>` +
+    parts
+      .map(
+        (p, pi) =>
+          `<details open><summary><b>${esc(p.name)}</b> · 约 ${p.text.split(/\s+/).length} 词（点此收起/展开原文）</summary><section class="paper" style="font-size:17px;max-height:46vh">${esc(p.text).replace(/\n/g, "<br>")}</section></details>` +
+          `<section>${p.qs
+            .map(
+              (q) =>
+                `<div class="line"><div><b>${q.n}.</b> ${esc(q.stem)}</div>` +
+                q.options
+                  .map(
+                    (o, i) =>
+                      `<label style="display:block;margin:6px 0 0 18px"><input type="radio" name="rq${q.n}" value="${"ABCD"[i]}"> ${"ABCD"[i]}. ${esc(o)}</label>`,
+                  )
+                  .join("") +
+                `</div>`,
+            )
+            .join("")}</section>`,
+      )
+      .join("") +
+    `<p>${button("交卷判分", "readingSubmit()", "primary")} ${button("← 返回阅读列表", "go(1)")}</p><div id="readResult"></div>`;
+  window.scrollTo(0, 0);
+}
+function readingSubmit() {
+  const key = window._readKey;
+  const only = window._readOnly || 0;
+  const s = readSets().find((x) => x.key === key);
+  if (!s) return;
+  const parts = only ? s.parts.filter((_, i) => i + 1 === only) : s.parts;
+  const all = parts.flatMap((p) => p.qs);
+  let correct = 0;
+  const wrong = [],
+    blank = [];
+  for (const q of all) {
+    const el = document.querySelector(`input[name="rq${q.n}"]:checked`);
+    const pick = el ? el.value : "";
+    const right = q.options["ABCD".indexOf(q.ans)] || "";
+    if (pick === q.ans) correct++;
+    else if (pick) wrong.push(`<b>${q.n}.</b> 你选 ${pick} · 正确 ${q.ans}. ${esc(right)}<br><span class="muted">${esc(q.stem)}</span>`);
+    else blank.push(q.n + "（正确 " + q.ans + "）");
+  }
+  const id = key + (only ? "-" + only : "");
+  db.readMock = db.readMock || {};
+  const old = db.readMock[id];
+  db.readMock[id] = { date: today(), score: correct, total: all.length, best: Math.max(correct, old ? old.best || 0 : 0) };
+  save();
+  document.getElementById("readResult").innerHTML =
+    `<section><h2>${correct} / ${all.length}</h2>` +
+    (wrong.length ? "<p>错题：<br>" + wrong.join("<br>") + "</p>" : "") +
+    (blank.length ? `<p>未答：${blank.join("、")}</p>` : "") +
+    `<details><summary>全部答案</summary><p>${all.map((q) => `<span style="display:inline-block;min-width:3.6em"><b>${q.n}</b> ${q.ans}</span>`).join("")}</p></details>` +
+    (wrong.length || blank.length ? `<p>${button("再做一遍", "readingExam('" + key + "'," + (only || 0) + ")")}</p>` : "") +
+    `</section>`;
+  document.getElementById("readResult").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+function realReadHTML() {
+  const sets = readSets();
+  if (!sets.length) return "";
+  const M = db.readMock || {};
+  const rows = sets
+    .map((s) => {
+      const a = M[s.key],
+        b = M[s.key + "-1"],
+        c = M[s.key + "-2"];
+      const score = a ? `上次 ${a.score}/${a.total}${a.best > a.score ? " · 最佳 " + a.best : ""}` : "";
+      return (
+        `<div class="row line" style="margin:0"><span><b>${esc(s.title)}</b><br><small class="muted">${a ? score + " · " : ""}2 篇 10 题${b ? " · P1 " + b.score + "/5" : ""}${c ? " · P2 " + c.score + "/5" : ""}</small></span>` +
+        `<span>${button("Passage 1", "readingExam('" + s.key + "',1)")} ${button("Passage 2", "readingExam('" + s.key + "',2)")} ${button("整套 10 题", "readingExam('" + s.key + "')", "primary")}</span></div>`
+      );
+    })
+    .join("");
+  return `<section><h2>真题仔细阅读（33 套 · 66 篇 · 330 题）</h2><p>可选整套 10 题模考，也可单篇 5 题。交卷后判分、列错题、给正确答案；成绩保存在本机进度里。</p><details><summary>展开 33 套（按年份倒序）</summary>${rows}</details></section>`;
 }
 
 function realListenHTML() {
