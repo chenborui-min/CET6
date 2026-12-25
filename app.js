@@ -1422,8 +1422,24 @@ function report() {
   ];
   const _todayN = db.history.filter((r) => r.date === today()).length;
   const _todayOk = db.history.filter((r) => r.date === today() && r.correct).length;
+  const _strat = {};
+  for (const r of db.history) {
+    if (r.task.type !== 0) continue;
+    for (const tg of (r.work && r.work.tags) || []) {
+      _strat[tg] = _strat[tg] || { n: 0, ok: 0 };
+      _strat[tg].n++;
+      if (r.correct) _strat[tg].ok++;
+    }
+  }
+  const _stratHtml =
+    Object.keys(_strat).length
+      ? "<section><h2>应试技巧回测</h2><p>按听力答题时勾的策略统计首次作答正确率（样本少时仅供参考）。</p>" +
+        Object.entries(_strat).sort((a, b) => b[1].n - a[1].n).map(([k, v]) => `<div class="row line"><span>${esc(k)}</span><span>${v.ok} / ${v.n} · ${Math.round((100 * v.ok) / v.n)}%</span></div>`).join("") +
+        "</section>"
+      : "<section><h2>应试技巧回测</h2><p>还没有带策略标签的听力记录——做听力时勾选答题依据，这里会按策略统计正确率。</p></section>";
   main.innerHTML =
     skillReport() +
+    _stratHtml +
     `<section><p>一句话总结：今天做了 ${_todayN} 题（对 ${_todayOk}），累计 ${db.history.length} 题；背词已掌握 ${Object.values(db.levels).filter((v) => v && v.graduated).length} 项。</p></section>` +
     "<h1>学习报告</h1><section><h2>下一周怎么练</h2><p>导出最近 20 次练习、划线、能力记录与规划提示词。到资料页导入 AI 返回的七天计划。</p>" +
     button("导出给 AI · 调整计划", "exportWeek()", "primary") +
