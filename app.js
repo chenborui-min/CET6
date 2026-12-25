@@ -2088,9 +2088,11 @@ function realListenHTML() {
   const D = window.REAL_LISTEN_DATA || {};
   const sets = window.REAL_LISTEN || [];
   if (!sets.length) return "";
-  return `<section><h2>真题听力（本地 mp3，离线）</h2><p>答案来自懒笔记 + 英语真题网两处核对，4 套 × 25 题逐题一致。点开可看「答案速查」和听力原文。</p>` + sets.map((x) => {
+  return `<section><h2>真题听力（本地 mp3，离线）</h2><p>本地 mp3 共 ${sets.length} 套；${Object.keys(window.MOCK_LISTEN || {}).length} 套可做「听力模考」（25 题判分+错题答案），其中 4 套还带听力原文。点「答案速查」可直接看答案。</p>` + sets.map((x) => {
     const d = D[x.key] || {};
-    const ans = d.answers ? Object.keys(d.answers).map((k) => `<span style="display:inline-block;min-width:3.4em"><b>${k}</b> ${d.answers[k]}</span>`).join("") : "暂无";
+    const mq = (window.MOCK_LISTEN || {})[x.key] || [];
+    const ansMap = d.answers || (mq.length ? Object.fromEntries(mq.map((q) => [q.n, q.ans])) : null);
+    const ans = ansMap ? Object.keys(ansMap).map((k) => `<span style="display:inline-block;min-width:3.4em"><b>${k}</b> ${ansMap[k]}</span>`).join("") : "暂无";
     const tr = (d.pieces || []).map((p) => `<details><summary>${esc(p.head || "原文")}</summary><p>${(p.lines || []).map((l) => esc(l)).join("<br>")}</p></details>`).join("");
     return `<div class="rl-item" style="margin:14px 0"><div class="row"><b>${esc(x.title)}</b>${window.MOCK_LISTEN && window.MOCK_LISTEN[x.key] ? button("听力模考", "mockExam('" + x.key + "')", "primary") : ""}</div><audio controls preload="none" src="${x.file}"></audio><details><summary>答案速查（25 题）</summary><p>${ans}</p></details>${tr}</div>`;
   }).join("") + `</section>`;
