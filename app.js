@@ -1811,6 +1811,37 @@ async function gistLoad() {
   }
 }
 
+function mockExam(key) {
+  window._mockKey = key;
+  const data = (window.MOCK_LISTEN || {})[key] || [];
+  const meta = (window.REAL_LISTEN || []).find((x) => x.key === key) || {};
+  const prev = (db.mock || {})[key];
+  main.innerHTML = `<div class="row"><h1>听力模考 · ${esc(meta.title || key)}</h1>${button("← 返回", "go(1)")}</div>
+  <section><audio controls preload="none" src="${meta.file}"></audio>
+  <p>25 题 · 音频与答案均来自核对过的真题（懒笔记 + 英语真题网）。${prev ? "上次成绩 " + prev.score + "/" + prev.total + "（" + prev.date + "）" : "还没做过"}</p></section>
+  <section>${data.map((q) => `<div class="row line"><div><b>${q.n}.</b> ${q.options.map((o, i) => `<label style="display:block"><input type="radio" name="mq${q.n}" value="${"ABCD"[i]}"> ${"ABCD"[i]}. ${esc(o)}</label>`).join("")}</div></div>`).join("")}</section>
+  <p>${button("交卷判分", "mockSubmit()", "primary")}</p><div id="mockResult"></div>`;
+}
+function mockSubmit() {
+  const key = window._mockKey;
+  const data = (window.MOCK_LISTEN || {})[key] || [];
+  let correct = 0;
+  const wrong = [], blank = [];
+  for (const q of data) {
+    const el = document.querySelector(`input[name="mq${q.n}"]:checked`);
+    const pick = el ? el.value : "";
+    if (pick === q.ans) correct++;
+    else if (pick) wrong.push(q.n + "：你选 " + pick + "，正确 " + q.ans + "（" + q.options["ABCD".indexOf(q.ans)] + "）");
+    else blank.push(q.n);
+  }
+  db.mock = db.mock || {};
+  db.mock[key] = { date: today(), score: correct, total: data.length };
+  save();
+  document.getElementById("mockResult").innerHTML = `<section><h2>${correct} / ${data.length}</h2>` +
+    (wrong.length ? "<p>错题：<br>" + wrong.map(esc).join("<br>") + "</p>" : "") +
+    (blank.length ? "<p>未答：" + blank.join("、") + "</p>" : "") + "</section>";
+}
+
 function realListenHTML() {
   const D = window.REAL_LISTEN_DATA || {};
   const sets = window.REAL_LISTEN || [];
@@ -1819,6 +1850,6 @@ function realListenHTML() {
     const d = D[x.key] || {};
     const ans = d.answers ? Object.keys(d.answers).map((k) => `<span style="display:inline-block;min-width:3.4em"><b>${k}</b> ${d.answers[k]}</span>`).join("") : "暂无";
     const tr = (d.pieces || []).map((p) => `<details><summary>${esc(p.head || "原文")}</summary><p>${(p.lines || []).map((l) => esc(l)).join("<br>")}</p></details>`).join("");
-    return `<div class="rl-item" style="margin:14px 0"><p><b>${esc(x.title)}</b></p><audio controls preload="none" src="${x.file}"></audio><details><summary>答案速查（25 题）</summary><p>${ans}</p></details>${tr}</div>`;
+    return `<div class="rl-item" style="margin:14px 0"><div class="row"><b>${esc(x.title)}</b>${button("听力模考", "mockExam('" + x.key + "')", "primary")}</div><audio controls preload="none" src="${x.file}"></audio><details><summary>答案速查（25 题）</summary><p>${ans}</p></details>${tr}</div>`;
   }).join("") + `</section>`;
 }
