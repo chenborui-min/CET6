@@ -251,5 +251,315 @@
    ],
    "ans": "A"
   }
+ ],
+ "cloze": {
+  "passage": "The 14th Five-Year Plan period (2021-25) marked a fundamental shift in the nation's approach — from seeking growth to seeking better growth. Facing a more complex international environment and growing domestic pressures, the plan __26__ the quality and efficiency of development over sheer speed, and placed the well-being of ordinary people at the center of policy-making.\nDuring the period, new drivers of growth __27__. The digital economy, advanced manufacturing and green industries expanded rapidly, and the service sector became an increasingly important source of jobs. Scientific and technological innovation was given a more prominent role, __28__ the country's capacity for independent innovation and helping to break through bottlenecks in key technologies. Reform and opening-up provided fresh __29__ for the transformation of the development model. The plan also called for a more __30__ approach to modernization, one that takes the economy, society, culture and ecology into account.\nFor local governments, turning the blueprint into practice was not a matter of choice but an __31__. High-quality development __32__ a change not only in the growth model but also in the standards by which success is judged. The __33__ of the plan required coordination among central departments, local governments and market players, and it encouraged regions to develop industries suited to their own conditions.\nAs a result, people have begun to share the __34__ of development in tangible ways: incomes have risen, public services have improved, and absolute poverty has been eliminated. As China __35__ on a new journey toward socialist modernization, the experience of these five years will continue to shape how the country balances growth, equity and sustainability.",
+  "bank": [
+   [
+    "A",
+    "comprehensive"
+   ],
+   [
+    "B",
+    "consolidate"
+   ],
+   [
+    "C",
+    "dividends"
+   ],
+   [
+    "D",
+    "embarks"
+   ],
+   [
+    "E",
+    "entails"
+   ],
+   [
+    "F",
+    "flourished"
+   ],
+   [
+    "G",
+    "foster"
+   ],
+   [
+    "H",
+    "imperative"
+   ],
+   [
+    "I",
+    "impetus"
+   ],
+   [
+    "J",
+    "implementation"
+   ],
+   [
+    "K",
+    "prioritized"
+   ],
+   [
+    "L",
+    "reinforcing"
+   ],
+   [
+    "M",
+    "simultaneously"
+   ],
+   [
+    "N",
+    "thereby"
+   ],
+   [
+    "O",
+    "ultimately"
+   ]
+  ],
+  "answers": {
+   "26": "K",
+   "27": "F",
+   "28": "L",
+   "29": "I",
+   "30": "A",
+   "31": "H",
+   "32": "E",
+   "33": "J",
+   "34": "C",
+   "35": "D"
+  }
+ },
+ "match": {
+  "title": "Why do stars like Adele keep losing their voice?",
+  "paragraphs": [
+   [
+    "A",
+    "Adele is far from the only star to have lost her voice. Over the past two decades, a remarkable number of popular singers have cancelled concerts, cut tours short or gone under the knife because of problems with their vocal cords. The list runs from rock veterans to young pop stars, and each time the official explanation is usually the same: exhaustion, a cold or the need for rest. Yet the pattern is hard to ignore. For a professional singer, the voice is both an instrument and a livelihood, and damage to it can end a career overnight. The question is why a problem that medicine has studied for more than a century still keeps returning."
+   ],
+   [
+    "B",
+    "In 2011, Adele was forced to cancel a string of American concerts because of a vocal cord haemorrhage. ‘To say I’m heartbroken would be a complete understatement,’ she wrote at the time. The cancellation came at the height of her success, and the disappointment was not only professional. A singer’s voice is part of her identity; when it fails, she loses the means of expressing what she feels. Adele later underwent surgery and returned to the stage, but the experience left her anxious about her voice. She is not alone in describing vocal trouble as a kind of grief."
+   ],
+   [
+    "C",
+    "The surgeon who treated Adele was Dr Steven Zeitels, a specialist at Massachusetts General Hospital who had already operated on several well-known performers. He championed a laser technique designed to remove growths from the vocal cords while preserving the delicate tissue that produces sound. After news of Adele’s operation spread, the procedure was widely described as a triumph. Reports suggested that she had been cured and that modern surgery had finally solved a problem that had plagued singers for generations. Her successful comeback was presented as further evidence that serious vocal trouble was, at last, a thing of the past."
+   ],
+   [
+    "D",
+    "For years, vocal cord microsurgery had been considered risky. The vocal cords are tiny and delicate, and an operation that went wrong could leave a singer with a permanently weaker voice. More than the physical risk, though, singers feared the damage to their careers that could follow if word got out. Promoters might hesitate to book a performer with a history of vocal problems, and record companies worried about cancelled shows. Some singers therefore delayed treatment, or sought it quietly, even when their voices were clearly deteriorating. The silence around surgery helped create the impression that serious vocal injuries were rare."
+   ],
+   [
+    "E",
+    "The secrecy also makes the scale of the problem difficult to measure. But several surgeons estimate that vocal cord surgery has been performed on thousands of pop, rock and classical singers, as well as on theatre and stage musical stars. The number has continued to grow since Adele had hers, partly because techniques have improved and partly because tours have become longer and more demanding. Many of these operations are successful, but surgeons are the first to admit that they treat the symptom rather than the cause."
+   ],
+   [
+    "F",
+    "To understand why the problem keeps returning, it helps to know how the voice works. The vocal cords are two folds of muscle and tissue inside the larynx. When air from the lungs passes between them, they vibrate and produce sound. Singing calls for precise control of that vibration, often under great pressure and for long periods. The cords are not designed to be used at full force for hours and nights in a row; like any other tissue, they need time to recover. When that recovery never comes, the result is swelling, nodules or haemorrhage."
+   ],
+   [
+    "G",
+    "While the media was celebrating this miracle surgery, one woman in the music industry raised a dissenting voice. According to Lisa Paglin, a former opera singer turned voice coach, Zeitels had simply found a temporary fix; in the not too distant future, Adele would once again be forced off the stage and back into the operating theatre. Paglin argued that surgery could remove the injury but could not change the habits that caused it. Unless a singer learned to use the voice differently, she said, the problem would return. Her prediction was widely dismissed at the time, but it gave other voice teachers a way of discussing an uncomfortable possibility: that the most celebrated cure in pop music might be only a pause."
+   ],
+   [
+    "H",
+    "Paglin began comparing notes with other voice teachers who had treated professional singers. One of them was a colleague known as Brilla, whose clients included performers with the same complaints. Together they studied the cases they had seen: singers who had undergone one operation after another, each time returning to the same punishing schedule. They found few signs of a single disease. Instead, the singers shared a set of habits — long rehearsals without rest, singing over loud bands, and a style of delivery that relied on force. After years of painstaking research, the two women became convinced that the root of the problem lay in technique, not in the tissue."
+   ],
+   [
+    "I",
+    "After years of painstaking research, Brilla and Paglin say they can deliver what medical science has failed to: a permanent fix for vocal burnout. Their method does not use lasers or stitches. It retrains singers to breathe more efficiently, release unnecessary tension and find a balance that lets the vocal cords vibrate without strain. In their view, most vocal injuries are the result of a faulty engine rather than a defective part, and once the engine is repaired, the injury will not return. Their clinics are small, and their methods are not taught in most music schools, but their list of clients is said to include award-winning performers."
+   ],
+   [
+    "J",
+    "But their cure is not without controversy. It is based on a provocative theory that has been gaining ground among a small group of international talents: that we have all been singing completely wrong – even Adele. According to this view, the training that most singers receive encourages them to push the voice beyond its natural limits, while modern amplification, long tours and inadequate rest make the damage worse. Critics point out that some of the world’s most admired singers use exactly the techniques the two coaches condemn. Supporters reply that surviving a career is not the same as preserving a healthy voice."
+   ],
+   [
+    "K",
+    "The argument rests on a simple fact of anatomy. When we are silent, the cords remain apart to facilitate breathing. When we speak or sing, they close and vibrate to produce sound. A singer who forces them together with excessive pressure, or keeps them closed for too long, creates the conditions for swelling and nodules. Paglin and Brilla teach singers to allow the cords to open naturally between phrases and to rely on breath rather than force. The approach is simple in principle, but changing a lifetime of vocal habits is difficult."
+   ],
+   [
+    "L",
+    "The rise in vocal injuries is linked to a change in what we consider good singing. Voice specialists compare the physical toll on singers and stage performers to what athletes endure. Just as athletes need conditioning, recovery and medical support, singers need rest and careful training, yet the music industry rarely treats them like athletes. Tours are scheduled with little time to recover, and singers are expected to perform even when they are ill. At the same time, audiences have grown to admire a raw, forceful sound that places enormous strain on the voice. Unless expectations change, the injuries are likely to keep increasing."
+   ],
+   [
+    "M",
+    "‘You cannot solve the problem by simply relieving the symptom,’ Brilla said. ‘It’s a motor problem. The singer has to understand it’s the way you’re running your engine’ — the techniques they’re using to sing. ‘If you don’t fix the engine, it’s going to happen again.’ For performers whose careers depend on a single instrument, that message is difficult but unavoidable. Paglin adds that surgery can still be necessary in serious cases, but it should be the beginning of rehabilitation rather than the end of it. The real work, she says, happens afterward, in the rehearsal room, where old habits must be replaced by new ones."
+   ]
+  ],
+  "questions": [
+   {
+    "n": 36,
+    "stem": "Two voice coaches claim that they can offer a permanent solution to modern performers’ problem with their vocal cords.",
+    "ans": "I"
+   },
+   {
+    "n": 37,
+    "stem": "In the past, vocal cord surgery could have jeopardised singers’ careers.",
+    "ans": "D"
+   },
+   {
+    "n": 38,
+    "stem": "The physical damage to singers is comparable to that suffered by sportspeople.",
+    "ans": "L"
+   },
+   {
+    "n": 39,
+    "stem": "A famous singer felt extremely sad when her voice failed her.",
+    "ans": "B"
+   },
+   {
+    "n": 40,
+    "stem": "Some people challenge Brilla and Paglin’s remedy which is based on a controversial belief that the modern way of singing has not been right.",
+    "ans": "J"
+   },
+   {
+    "n": 41,
+    "stem": "It is estimated that thousands of singers have undergone vocal cord surgery since Adele had hers.",
+    "ans": "E"
+   },
+   {
+    "n": 42,
+    "stem": "According to some voice specialists, singers’ problem with their vocal cords cannot be solved unless they alter their singing techniques.",
+    "ans": "M"
+   },
+   {
+    "n": 43,
+    "stem": "When people are not speaking or singing, their vocal cords stay apart to help them breathe.",
+    "ans": "K"
+   },
+   {
+    "n": 44,
+    "stem": "Different from what was reported, a voice coach did not agree that Dr Zeitels had cured Adele for good.",
+    "ans": "G"
+   },
+   {
+    "n": 45,
+    "stem": "The increase in vocal cord injuries is associated with the change in what we perceive to be good singing.",
+    "ans": "L"
+   }
+  ]
+ },
+ "reading": [
+  {
+   "name": "Passage 1",
+   "text": "We are the sort of creature that can create worry from the look of the sky, make a choice between surviving at all costs and laying down our life for a cause, eat too many peanuts one minute and compose a haunting love song the next, and in countless curious ways contradict and confuse ourselves. In ordinary language, we are experts at bewildering ourselves. The same brain that solves problems invents them; the same mind that seeks security can be drawn toward danger. Psychologists have a name for the intense, repeated thoughts that keep us circling around a single subject: obsession. But the word is usually treated as a diagnosis rather than a description, and that is a mistake. Obsession is not simply a malfunction of the mind. It is a basic human drive, and it can be either a burden or a gift.\nThe same mechanism that makes us dwell on imagined dangers can also make us return again and again to a piece of work that matters to us. An unproductive obsession is driven by anxiety: we rehearse a failure, replay an insult or imagine a disaster, and the repeated thought brings no solution. A productive obsession is different. It begins with genuine interest, grows into a purpose and organizes our energies around a goal. It is not the absence of anxiety but the refusal to let anxiety set the agenda. The difference is not in the intensity of the feeling but in its direction.\nSome people treat such intensity as an illness, yet it is difficult to imagine human progress without it. The painters, scientists, athletes and entrepreneurs whose achievements we admire were rarely balanced in the ordinary sense. They were absorbed in a problem, a technique or an idea, and that absorption gave them the patience to keep working when others stopped. Productive obsessions are not an optional luxury; without productive obsessions, both individuals and mankind would cease to survive. Our ancestors had to obsess about finding food, predicting the weather and protecting the group, and modern society depends on people who can concentrate on difficult tasks long enough to master them.\nAt the same time, people manifest their potential and achieve their goals only when they acquire the ability to obsess constructively. Constructive obsession is a skill, not a temperament. It means choosing a worthwhile object for our attention, allowing ourselves to care deeply about it, and building habits that turn passion into steady effort. Those who never learn this skill drift from one interest to another; those who learn it can turn a private fascination into work that lasts.\nThe brain, after all, is not designed to be passive. It works most productively when we focus our thinking on something that matters and remain constantly enthusiastic about life. Enthusiasm supplies energy, while focus gives that energy direction. Without either, our mental resources are scattered among trivial worries and endless distractions.\nBut not every obsession is good. An obsession can become destructive when it is borrowed from others, when it serves vanity rather than value, or when it crowds out health, friendship and rest. The test is not how powerful the feeling is but whether it can survive reflection. People are advised to examine their obsessions closely before making any commitments. Ask what you are really pursuing, why it matters to you, and what you are willing to give up for it. If the answer is clear and honest, the obsession is likely to be good and sound; if you avoid the question, the impulse may be leading you somewhere you do not want to go.\nIn short, we cannot escape our obsessive nature, but we can learn to use it. The task is not to suppress our intensity but to give it a worthy object and a sound purpose.",
+   "questions": [
+    {
+     "n": 46,
+     "stem": "What does the author say we humans do in numerous ways?",
+     "options": [
+      "Tell stories about our own lives.",
+      "Bewilder ourselves.",
+      "Adapt quickly to changing circumstances.",
+      "Pay attention to the people around us."
+     ],
+     "ans": "B"
+    },
+    {
+     "n": 47,
+     "stem": "What would become of both individuals and mankind without productive obsessions?",
+     "options": [
+      "They would cease to survive.",
+      "They would lose their creative potential.",
+      "They would be unable to tell right from wrong.",
+      "They would become more anxious."
+     ],
+     "ans": "A"
+    },
+    {
+     "n": 48,
+     "stem": "How can people manifest their potential to achieve their goals?",
+     "options": [
+      "By avoiding failure at all costs.",
+      "By acquiring the ability to obsess constructively.",
+      "By relying on natural talent and good luck.",
+      "By focusing on several goals at once."
+     ],
+     "ans": "B"
+    },
+    {
+     "n": 49,
+     "stem": "How can people make their brains work more productively?",
+     "options": [
+      "By taking breaks whenever they feel tired.",
+      "By comparing themselves with others.",
+      "By focusing their thinking and being constantly enthusiastic about life.",
+      "By seeking advice from famous people."
+     ],
+     "ans": "C"
+    },
+    {
+     "n": 50,
+     "stem": "What are people advised to do to ensure their obsessions are good and sound?",
+     "options": [
+      "Examine them closely before making any commitments.",
+      "Keep them entirely to themselves.",
+      "Choose the ones that bring immediate rewards.",
+      "Compare them with the obsessions of successful people."
+     ],
+     "ans": "A"
+    }
+   ]
+  },
+  {
+   "name": "Passage 2",
+   "text": "We all have probably mistaken a random person for someone we know. The mistake is usually harmless — a glimpse of a familiar walk, a remembered hairstyle, a smile that seems to belong to someone else. Yet it raises a question that has long puzzled scientists: why do human faces, which are so varied, also seem so interchangeable? The answer lies partly in the biology of the face and partly in the remarkable machinery we use to recognize it.\nFacial features are not produced by a single gene. Researchers have identified more than a dozen genes that influence the shape of the nose, the distance between the eyes, the width of the jaw and the curve of the lips. But the number is still finite. In other words, people have a finite number of genes impacting their facial traits. What makes each face distinctive is not the number of genes but the way they combine. The number of possible combinations is vast. The number of possible faces far outnumbers the number of genes that control them. That may explain why we can recognize millions of people despite carrying only a limited genetic toolkit.\nFace recognition is not, however, a uniquely human talent. Humans share with other social animals the ability to differentiate between members of their species. A sheep can recognize the faces of dozens of flock mates; a monkey uses facial expressions to manage alliances and rivalries; a honeybee can learn to distinguish human faces. For social species, this ability is not a party trick but a survival skill: it helps individuals recognize kin, detect outsiders, choose reliable partners and know whom to trust.\nRecognizing a face is easy for us, but the underlying process is anything but simple. When we look at someone, the brain does not store a photograph of their features. It extracts proportions, textures and relationships — the distance between the eyes, the angle of the jaw, the pattern of wrinkles around the mouth — and compares this information with a vast library of memories. We are especially good at recognizing faces that belong to our own group, a fact that helps explain why we so readily mistake a stranger for a familiar person while sometimes failing to notice small changes in someone close to us.\nSome of these differences are inherited. Twin studies have helped researchers understand the heritability of human faces: identical twins resemble each other far more closely than fraternal twins, and even people who have never met their biological relatives often share unmistakable features. At the same time, the environment leaves its mark. Age, illness, sleep, nutrition and expression all alter the face over time. Scientists now think that facial appearance is the product of an interaction between a limited number of genes and a lifetime of experience.\nThis interaction has an important consequence. Faces are not endlessly unique. A small set of genes can generate a very large number of patterns, but the possibilities are not infinite. If there were far fewer possible faces than there are people, there would be greater chances of people looking alike. The world’s population is now so large that such coincidences are almost inevitable. Indeed, studies have found that unrelated people can share nearly identical faces, and that some of these lookalikes may also share genetic traits.\nFacial recognition is not perfect, and the system that produces faces is not flawless either. But this is why the study of faces matters. It touches on questions of identity, kinship, health and privacy. Every time we recognize a friend, we are performing one of the most impressive feats of the human brain — and every time we mistake a stranger for someone we know, we are being reminded of how that feat depends on a surprisingly limited set of biological instructions.",
+   "questions": [
+    {
+     "n": 51,
+     "stem": "What does the author say about the genetic basis of facial traits?",
+     "options": [
+      "They are inherited only from the mother.",
+      "They are still completely unknown to scientists.",
+      "They vary greatly from one social group to another.",
+      "People have a finite number of genes impacting their facial traits."
+     ],
+     "ans": "D"
+    },
+    {
+     "n": 52,
+     "stem": "What does the author say about the number of possible faces compared with the number of genes that control them?",
+     "options": [
+      "They are determined mostly by the environment.",
+      "They are identical in all human populations.",
+      "They far outnumber the latter.",
+      "They are declining as the population grows."
+     ],
+     "ans": "C"
+    },
+    {
+     "n": 53,
+     "stem": "What does the author say humans share with other social animals?",
+     "options": [
+      "The capacity to remember the names of group members.",
+      "The ability to differentiate between members of their species.",
+      "The tendency to prefer familiar faces over new ones.",
+      "The habit of imitating the expressions of others."
+     ],
+     "ans": "B"
+    },
+    {
+     "n": 54,
+     "stem": "What does the author say twin studies have helped researchers understand?",
+     "options": [
+      "The role of culture in shaping beauty standards.",
+      "The link between face shape and personality.",
+      "The reasons why some faces are easier to remember.",
+      "The heritability of human faces."
+     ],
+     "ans": "D"
+    },
+    {
+     "n": 55,
+     "stem": "What would happen if the number of possible faces were much smaller than the population?",
+     "options": [
+      "There would be greater chances of people looking alike.",
+      "There would be fewer disputes over facial identity.",
+      "There would be more variation in facial features.",
+      "There would be a decline in the number of genes involved."
+     ],
+     "ans": "A"
+    }
+   ]
+  }
  ]
 }

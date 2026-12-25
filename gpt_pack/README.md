@@ -5,7 +5,7 @@
 
 | 任务 | 输入文件 | 输出文件（回传给我们） |
 |---|---|---|
-| T1 真题解析 | `T1_input/<paper>.json`（共 35 套；含 listening/cloze/match/reading，4 套带 listening_transcript） | `explanations/<paper>.json`，结构见 gpt_tasks.json `T1_真题解析.字段`（top-level: `{"paper": "...", "items": [...]}`） |
+| T1 真题解析 | `T1_input/<paper>.json`（共 36 套；含 listening/cloze/match/reading，4 套带 listening_transcript） | `explanations/<paper>.json`，结构见 gpt_tasks.json `T1_真题解析.字段`（top-level: `{"paper": "...", "items": [...]}`） |
 | T2 词库内容 | `T2_input_words.json`（1579 词，含 tier / total_sets / recent_sets） | `words/<档位>.json`（数组，每个词对象字段见 gpt_tasks.json `T2_词库内容.字段`；一次可只回一批，但必须带 `"word"`） |
 | T3 技巧教学 | `T3_input_tips.json`（6 个题型 + 现有短提示 + 批改标准） | `tips/<题型>.json`（`{"type": "听力", "modules":[{"name","purpose","steps":[],"demo","practice"}]}`） |
 | T4 手册 | `T4_input_topics.json`（33 套作文题/翻译题原文） | `handbook/handbook.json`（`essay_templates` / `translation_patterns` / `cheatsheet`，字段见 gpt_tasks.json） |
@@ -23,7 +23,6 @@
 - 中文，直白、不套话；每题 reason 1-2 句，distractors 只写错误原因关键词；不要重复题干。
 - 严禁编造原文里没有的定位句；location 要引原文短语。
 - 所有例句要短（<=15 词）并附中文。
-
 
 ## 落盘（可选，不只在浏览器里）
 把回传 JSON 放进 `F:\英语\gpt_return\`（任意子目录/文件名），运行

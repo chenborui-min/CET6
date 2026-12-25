@@ -1,0 +1,313 @@
+{
+ "paper": "2026-12-set3",
+ "cloze": {
+  "passage": "The president has underlined the need to leverage the strength of the country's system for mobilizing resources to achieve greater self-reliance in science and technology. Addressing a high-level meeting on innovation, the president, __26__ over the session, said that China must __27__ basic research and make the distribution of scientific resources more __28__. He called for closer coordination among government, universities and enterprises, __29__ turning research findings into real productivity. While __30__ the progress made in recent years, he cautioned that the country still faces bottlenecks in key technologies and must improve its __31__ framework. He also issued a __32__ against complacency, saying that only by making major __33__ in core technologies can China gain a competitive __34__ in the global market. Finally, he urged researchers and companies to work __35__ to turn innovation into lasting public benefit.",
+  "bank": [
+   [
+    "A",
+    "acknowledging"
+   ],
+   [
+    "B",
+    "breakthroughs"
+   ],
+   [
+    "C",
+    "collaboratively"
+   ],
+   [
+    "D",
+    "edge"
+   ],
+   [
+    "E",
+    "equitable"
+   ],
+   [
+    "F",
+    "fragile"
+   ],
+   [
+    "G",
+    "gradually"
+   ],
+   [
+    "H",
+    "habitual"
+   ],
+   [
+    "I",
+    "presiding"
+   ],
+   [
+    "J",
+    "prioritize"
+   ],
+   [
+    "K",
+    "regulatory"
+   ],
+   [
+    "L",
+    "legislation"
+   ],
+   [
+    "M",
+    "thereby"
+   ],
+   [
+    "N",
+    "notably"
+   ],
+   [
+    "O",
+    "warning"
+   ]
+  ],
+  "answers": {
+   "26": "I",
+   "27": "J",
+   "28": "E",
+   "29": "M",
+   "30": "A",
+   "31": "K",
+   "32": "O",
+   "33": "B",
+   "34": "D",
+   "35": "C"
+  }
+ },
+ "match": {
+  "title": "Do words get removed from a dictionary when people stop using them?",
+  "paragraphs": [
+   [
+    "A",
+    "Dictionaries present themselves as stable records of a language, but every edition involves choices. Editors must decide which words to keep, which to revise and which to leave out. For readers, the familiar question is whether a word that disappears from daily use should also disappear from the dictionary."
+   ],
+   [
+    "B",
+    "Most general English dictionaries are designed to include only those words that meet certain criteria of usage across wide areas and over extended periods of time. As a result, they may omit words that are still in the process of becoming established, those that are too highly specialized, or those that are so informal that they are rarely documented in professionally edited writing."
+   ],
+   [
+    "C",
+    "If even the OED isn't including every word, then what is required for a word to make it into their distinguished record of the English language? In two words – sustained usage."
+   ],
+   [
+    "D",
+    "Evidence of a potential new word's use is provided mostly by volunteers who pore over everything from magazines to obscure scientific journals as part of something dubbed the “Reading Programme”, which “recruits voluntary and paid readers, and these readers provide the OED editors with quotations which illustrate how words are used.”"
+   ],
+   [
+    "E",
+    "Once a word is accepted, its entry is backed by a long history of quotations. The OED's editors do not simply invent definitions; they trace how meanings shift over centuries. That evidence is why the dictionary is so widely trusted."
+   ],
+   [
+    "F",
+    "As it is the central mission of the OED to provide a permanent record of a word's place in the language, once a word is deemed worthy to be added to the dictionary, as previously noted, it will never be removed, regardless of whether or not it later falls out of use."
+   ],
+   [
+    "G",
+    "The reasoning behind this is twofold – first, to ensure the OED remains as close to a definitive record of the English language as practically possible; second, to ensure a reader can be reasonably confident that a large percentage of the time, any word they do not know the definition or meaning of will be found in the OED."
+   ],
+   [
+    "H",
+    "As an idea of how painstakingly slow this process is, in 2010 the Third Edition was estimated to be 28% complete. At the time, around 80 lexicographers, then led by John Simpson, had been working on it for 21 years... Proffitt will be around 70 years old, and perhaps himself retired, by the time it's finished."
+   ],
+   [
+    "I",
+    "Dictionaries do not, however, simply grow larger. They do release abridged versions containing what they feel reflects “the living English language” at the time. Towards this end, the OED, and other dictionaries, regularly remove what they feel are “outdated” words from newer editions of abridged versions. This has historically been done for the sake of cost and size practicality, though the digital age is rapidly making this less of a concern."
+   ],
+   [
+    "J",
+    "For the larger dictionaries, the process varies from publisher to publisher, although the typical method seems to be simply going through the previous edition with a fine toothed comb to look for words that are no longer terribly common in a given sphere – hopefully finding more words that are acceptable to cut than new words that need adding, though this seems rarely to be the case."
+   ],
+   [
+    "K",
+    "The rise of online dictionaries has changed the equation. Digital storage is cheap, and searchable corpora make it easier to track usage. Yet even online publishers must decide how much historical material to keep in the foreground and how to present obsolete senses."
+   ],
+   [
+    "L",
+    "This process can become highly controversial, as happened in the case of the Oxford Junior Dictionary, where they decided to cut out about 50 words connected to nature, like “acorn” and “buttercup”, using the freed-up space to add words like “chatroom” and “blog”."
+   ],
+   [
+    "M",
+    "With the more commonly found various condensed dictionaries lying around, words are removed whenever the respective editors decide they are no longer as relevant as other words, even if sometimes those cut words are still relatively commonly used."
+   ]
+  ],
+  "questions": [
+   {
+    "n": 36,
+    "stem": "To reduce cost and size, many dictionaries regularly remove outdated words from their new editions.",
+    "ans": "I"
+   },
+   {
+    "n": 37,
+    "stem": "Readers are enlisted to search all sources for quotations that show the usage of words and submit them to the OED editors.",
+    "ans": "D"
+   },
+   {
+    "n": 38,
+    "stem": "To decide which words to remove to make way for new entries, editors typically comb through the previous edition to search for the less commonly used ones.",
+    "ans": "J"
+   },
+   {
+    "n": 39,
+    "stem": "The main goal of the Oxford English Dictionary is to secure a word's permanent status in the English language.",
+    "ans": "F"
+   },
+   {
+    "n": 40,
+    "stem": "In the case of various abridged dictionaries, words that their editors determine as irrelevant are deleted.",
+    "ans": "M"
+   },
+   {
+    "n": 41,
+    "stem": "One reason the OED never removes a word is that it aims to make sure readers can find the meaning of whatever word they come across.",
+    "ans": "G"
+   },
+   {
+    "n": 42,
+    "stem": "Words that are not yet widely used, overly specialized or too informal seldom gain entry into general English dictionaries.",
+    "ans": "B"
+   },
+   {
+    "n": 43,
+    "stem": "The making of OED's latest edition is such a slow and painstaking process that it takes several generations to complete.",
+    "ans": "H"
+   },
+   {
+    "n": 44,
+    "stem": "Removing words from a dictionary and adding new ones can give rise to a lot of controversy.",
+    "ans": "L"
+   },
+   {
+    "n": 45,
+    "stem": "Sustained usage is required for a word to enter the Oxford English Dictionary.",
+    "ans": "C"
+   }
+  ]
+ },
+ "reading": [
+  {
+   "name": "Passage 1",
+   "text": "All people who achieve greatness take calculated risks and we all have the ability to make choices, but first we need to take a \"leap of faith\". Risk has an undeserved bad reputation. From childhood we are told to be careful, to avoid mistakes, and to choose the safe path. Yet a life without risk is not a life without danger; it is often a life of stagnation. If we are willing to take calculated risks, we can evade the likelihood of not doing anything. The real loss is not a failed attempt but the chances we never take.\nPeople who \"play it safe\" often believe they are being prudent. In practice, however, their actions tend to be swayed by those trying to maintain the status quo. They wait for permission, follow the majority and accept the limits set by others. As a result, they may one day find that their cautious choices reflect other people's fear rather than their own judgment. The safe choice is not always the neutral one; it can protect an unjust arrangement or preserve an outdated rule.\nBy contrast, risk-takers are devoted to probing into the unknown. They ask uncomfortable questions, test their assumptions and accept that failure is part of learning. They do not court danger for its own sake; they take calculated risks because they see a gap between what exists and what could be. Their curiosity is not naivety. It is a disciplined willingness to gather evidence, try new methods and revise their plans when something goes wrong.\nThe history of achievement supports this view. Try naming one historical figure who achieved greatness without taking a risk or making a difficult choice. The exercise is almost impossible. Progress in science, art, business and public life has rarely come from people who preferred mediocrity to uncertainty. One can never succeed with mediocrity; a safe, ordinary effort may avoid failure, but it also rarely produces lasting value.\nMany people nonetheless have mixed feelings about risk. They are aware that confronting something fearful can help them out of mental dilemmas, yet the prospect of failure is uncomfortable. That tension is natural. The point is not to deny fear but to act despite it. A calculated risk, taken with open eyes and a willingness to learn, can free us from the paralysis of constant caution.",
+   "questions": [
+    {
+     "n": 46,
+     "stem": "According to the author, what can we actually do by taking risks?",
+     "options": [
+      "Evade the likelihood of not doing anything.",
+      "Avoid making any mistake in decision-making.",
+      "Secure a comfortable life without uncertainty.",
+      "Escape the responsibility for the consequences."
+     ],
+     "ans": "A"
+    },
+    {
+     "n": 47,
+     "stem": "What do we learn about people who “play it safe”?",
+     "options": [
+      "They are unwilling to accept any advice from others.",
+      "Their actions tend to be swayed by those trying to maintain the status quo.",
+      "They often change their plans to please their families.",
+      "They are more likely to succeed in the long run."
+     ],
+     "ans": "B"
+    },
+    {
+     "n": 48,
+     "stem": "What can be said about risk-takers according to the passage?",
+     "options": [
+      "They are always indifferent to public opinion.",
+      "They prefer to follow rules set by others.",
+      "They are devoted to probing into the unknown.",
+      "They take risks only when the reward is certain."
+     ],
+     "ans": "C"
+    },
+    {
+     "n": 49,
+     "stem": "What does the author imply by saying “Try naming one historical figure ...”?",
+     "options": [
+      "One can never succeed with mediocrity.",
+      "History is shaped by ordinary people.",
+      "Historical figures often make the same mistakes.",
+      "Success is usually a matter of luck."
+     ],
+     "ans": "A"
+    },
+    {
+     "n": 50,
+     "stem": "What partly accounts for many people having mixed feelings about risk?",
+     "options": [
+      "Their lack of confidence in their own abilities.",
+      "Their strong desire for social recognition.",
+      "Their fear of being criticized by others.",
+      "Their awareness that confronting something fearful can help them out of mental dilemmas."
+     ],
+     "ans": "D"
+    }
+   ]
+  },
+  {
+   "name": "Passage 2",
+   "text": "In my articles, opinions, and actions, I have consistently been attached to the concept that society works best when fairness and care guide our decisions. My understanding of fairness has developed slowly, through conversations with people whose lives were very different from my own. It is not a fixed formula but a habit of asking who benefits, who is left out, and how a decision will be experienced by those affected.\nMuch of our public reasoning relies on what I call justice reasoning. This approach asks us to step back from particular relationships and apply general rules impartially. It has real strengths: it can protect strangers from favoritism and prevent decisions from being driven by personal preference. But when we use it too exclusively, we tend to forget that it is advisable to treat different scenarios differently. A rule that works in one context may be blind to the needs of another.\nCare reasoning begins from a different starting point. It asks us to attend to particular people and their circumstances, to listen before we judge, and to recognize that fairness is not only a matter of equal treatment but also of appropriate response. I believe the world is bettered when we think with our hearts. This does not mean abandoning reason; it means allowing reason to be informed by compassion and by an honest awareness of our own limits.\nWhy does care reasoning decide what is fair based on human traits? Because it reflects the fact that humans often place themselves in others' position. We know what it feels like to be excluded, humiliated or ignored, and that knowledge shapes our sense of what others deserve. We may never fully understand another person's experience, but the effort to imagine it is itself a moral act.\nWriting has taught me to make that effort more deliberately. In my articles, I try to show how abstract questions of policy appear in the lives of real people. If my writing helps readers question their own assumptions and listen more carefully, it can contribute to establishing a society of fairness. That, rather than winning an argument, is the purpose I try to keep in view.",
+   "questions": [
+    {
+     "n": 51,
+     "stem": "What does the author mainly discuss in this passage?",
+     "options": [
+      "The importance of formal education.",
+      "His understanding of fairness.",
+      "The history of philosophical theories.",
+      "The role of technology in modern life."
+     ],
+     "ans": "B"
+    },
+    {
+     "n": 52,
+     "stem": "What do we tend to do when using the justice-reasoning approach?",
+     "options": [
+      "Rely too much on personal emotions.",
+      "Treat everyone in exactly the same way.",
+      "Forget that it's advisable to treat different scenarios differently.",
+      "Ignore the consequences of our decisions."
+     ],
+     "ans": "C"
+    },
+    {
+     "n": 53,
+     "stem": "Why does the author say prioritizing the care-reasoning approach is most appropriate?",
+     "options": [
+      "It is easier to teach than justice reasoning.",
+      "It relies on laws that have been tested over time.",
+      "It helps people avoid taking responsibility.",
+      "The world is bettered when we think with our hearts."
+     ],
+     "ans": "D"
+    },
+    {
+     "n": 54,
+     "stem": "Why does the author believe the care-reasoning approach decides what's fair based on human traits?",
+     "options": [
+      "It is based on the idea that everyone is selfish.",
+      "It treats fairness as a purely logical calculation.",
+      "It reflects the fact that humans often place themselves in others' position.",
+      "It depends on the opinions of the majority."
+     ],
+     "ans": "C"
+    },
+    {
+     "n": 55,
+     "stem": "What does the author believe writing enables him to do?",
+     "options": [
+      "Improve his reputation as a writer.",
+      "Persuade more people to study philosophy.",
+      "Express his criticism of modern politics.",
+      "Contribute to establishing a society of fairness."
+     ],
+     "ans": "D"
+    }
+   ]
+  }
+ ]
+}

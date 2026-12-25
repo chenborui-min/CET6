@@ -1961,7 +1961,7 @@ function realReadHTML() {
       );
     })
     .join("");
-  return `<section><h2>真题仔细阅读（33 套 · 66 篇 · 330 题）</h2><p>可选整套 10 题模考，也可单篇 5 题。交卷后判分、列错题、给正确答案；成绩保存在本机进度里。</p><details><summary>展开 33 套（按年份倒序）</summary>${rows}</details></section>`;
+  return `<section><h2>真题仔细阅读（${sets.length} 套 · ${sets.length * 2} 篇 · ${sets.length * 10} 题）</h2><p>可选整套 10 题模考，也可单篇 5 题。交卷后判分、列错题、给正确答案；成绩保存在本机进度里。</p><details><summary>展开全部套（按年份倒序）</summary>${rows}</details></section>`;
 }
 
 function setLabel(k) {
@@ -2079,7 +2079,7 @@ function clozeListHTML() {
       return `<div class="row line" style="margin:0"><span><b>${esc(setLabel(k))}</b><br><small class="muted">15 选 10 · 10 题${a ? " · 上次 " + a.score + "/10" + (a.best > a.score ? " · 最佳 " + a.best : "") : ""}</small></span>${button("选词填空", "clozeExam('" + k + "')", "primary")}</div>`;
     })
     .join("");
-  return `<section><h2>真题选词填空（33 套 · 330 空）</h2><p>可选词库 15 个词里挑 10 个填空，交卷判分、列错题并给正确答案。</p><details><summary>展开 33 套（按年份倒序）</summary>${rows}</details></section>`;
+  return `<section><h2>真题选词填空（${keys.length} 套 · ${keys.length * 10} 空）</h2><p>可选词库 15 个词里挑 10 个填空，交卷判分、列错题并给正确答案。</p><details><summary>展开全部套（按年份倒序）</summary>${rows}</details></section>`;
 }
 function matchListHTML() {
   const D = window.REAL_MATCH || {};
@@ -2092,7 +2092,7 @@ function matchListHTML() {
       return `<div class="row line" style="margin:0"><span><b>${esc(setLabel(k))}</b><br><small class="muted">${D[k].paras.length} 段 · 10 题${a ? " · 上次 " + a.score + "/10" + (a.best > a.score ? " · 最佳 " + a.best : "") : ""}</small></span>${button("段落匹配", "matchExam('" + k + "')", "primary")}</div>`;
     })
     .join("");
-  return `<section><h2>真题段落匹配（33 套 · 330 题）</h2><p>读文章后给 10 个句子各选一个段落字母，交卷判分并列出错题答案。</p><details><summary>展开 33 套（按年份倒序）</summary>${rows}</details></section>`;
+  return `<section><h2>真题段落匹配（${keys.length} 套 · ${keys.length * 10} 题）</h2><p>读文章后给 10 个句子各选一个段落字母，交卷判分并列出错题答案。</p><details><summary>展开全部套（按年份倒序）</summary>${rows}</details></section>`;
 }
 
 function gptStore() {
