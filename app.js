@@ -1866,6 +1866,6 @@ function realListenHTML() {
     const d = D[x.key] || {};
     const ans = d.answers ? Object.keys(d.answers).map((k) => `<span style="display:inline-block;min-width:3.4em"><b>${k}</b> ${d.answers[k]}</span>`).join("") : "暂无";
     const tr = (d.pieces || []).map((p) => `<details><summary>${esc(p.head || "原文")}</summary><p>${(p.lines || []).map((l) => esc(l)).join("<br>")}</p></details>`).join("");
-    return `<div class="rl-item" style="margin:14px 0"><div class="row"><b>${esc(x.title)}</b>${button("听力模考", "mockExam('" + x.key + "')", "primary")}</div><audio controls preload="none" src="${x.file}"></audio><details><summary>答案速查（25 题）</summary><p>${ans}</p></details>${tr}</div>`;
+    return `<div class="rl-item" style="margin:14px 0"><div class="row"><b>${esc(x.title)}</b>${window.MOCK_LISTEN && window.MOCK_LISTEN[x.key] ? button("听力模考", "mockExam('" + x.key + "')", "primary") : ""}</div><audio controls preload="none" src="${x.file}"></audio><details><summary>答案速查（25 题）</summary><p>${ans}</p></details>${tr}</div>`;
   }).join("") + `</section>`;
 }
