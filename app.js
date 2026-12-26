@@ -167,7 +167,7 @@ function home() {
   const deadline = db.exam
     ? Math.round((Date.parse(db.exam) - Date.parse(today())) / 86400000)
     : 60 - age + 1;
-  const reviews = wordQueue("智能混合", Date.now());
+  const reviews = wordQueue(Date.now());
   if (
     reviews.due.length && (plan.gradedWords||0)<(db.dailyCap||45) &&
     plan.done.includes(0) &&
@@ -175,7 +175,7 @@ function home() {
   )
     finish(0, false);
   const tasks = [
-    "词汇复习 · " + reviews.due.length + " 项到期",
+    "词汇复习 · " + reviews.due.length + " 词到期",
     types[plan.focus] + " · 核心训练",
     "复盘与纠错",
     ...plan.extra,
@@ -337,7 +337,7 @@ function addLookups(record) {
   for (const term of record.work.lookups) {
     const row = wordFor(term);
     if (!row) continue;
-    const id = JSON.stringify([row[0], row[1], "认义"]);
+    const id = JSON.stringify([row[0], row[1]]);
     const prior = wordState(id);
     db.levels[id] = {
       ...prior,
@@ -1155,66 +1155,53 @@ function nextCard(due, fresh) {
     due.filter((item) => Math.floor(item.priority) === topBand),
   );
 }
-function wordQueue(filter, now) {
-  const plan = day();
+function wordQueue(now) {
   const due = [],
     fresh = [],
     seen = new Set();
   let next = Infinity;
-  const age = Math.floor(
-    (Date.parse(today()) - Date.parse(db.start)) / 86400000,
-  );
-  const focus = [1, 0, 4, 2, 3, 3][plan.focus];
-  const first = filter === "智能混合" ? abilities[focus] : filter;
+  const age = Math.floor((Date.parse(today()) - Date.parse(db.start)) / 86400000);
   for (const row of db.words.concat(seedWords)) {
     const identity = JSON.stringify([row[0], row[1]]);
     if (seen.has(identity)) continue;
     seen.add(identity);
-    for (const ability of abilities) {
-      if (filter !== "智能混合" && filter !== ability) continue;
-      const id = JSON.stringify([row[0], row[1], ability]);
-      const state = wordState(id);
-      if (state?.graduated && state.due-now>61*86400000) state.due=afterDays(now,15);
-      const item = { row, id, ability, state };
-      if (!state) {
-        const field = ability === "词性" ? 2 : ability === "替换" ? 3 : 1;
-        if (ability === first && (row[field] || (field===3 && gWord(row[0])?.synonyms?.length))) fresh.push(item);
-        continue;
-      }
-      const when = effectiveDue(state, now);
-      if (when <= now) {
-        item.priority = (now - when) / 86400000 + (state.difficult || 0) * 2;
-        due.push(item);
-      } else next = Math.min(next, when);
+    const id = identity;
+    const state = wordState(id);
+    if (state?.graduated && state.due - now > 61 * 86400000) state.due = afterDays(now, 15);
+    const item = { row, id, ability: "单词", state };
+    if (!state) {
+      fresh.push(item);
+      continue;
     }
+    const when = effectiveDue(state, now);
+    if (when <= now) {
+      item.priority = (now - when) / 86400000 + (state.difficult || 0) * 2;
+      due.push(item);
+    } else next = Math.min(next, when);
   }
   due.sort((a, b) => b.priority - a.priority);
-  const daysLeft = db.exam
-    ? (Date.parse(db.exam) - Date.parse(today())) / 86400000
-    : 60 - age;
-  const limit = Math.min(db.dailyCap||45,daysLeft<=3?4:Math.ceil(wordBudget(plan)*2));
-  if(filter==="智能混合"){
-    const pool=fresh.filter(x=>!x.row[4]||x.row[4]==="高频");
-    const mid=fresh.filter(x=>x.row[4]==="中高频");
-    if(pool.length||mid.length)return {due,fresh:pool.length?pool:mid,next,limit};
-  }
+  const daysLeft = db.exam ? (Date.parse(db.exam) - Date.parse(today())) / 86400000 : 60 - age;
+  const limit = Math.min(db.dailyCap || 45, daysLeft <= 3 ? 4 : Math.ceil(wordBudget(day()) * 2));
+  const pool = fresh.filter((x) => !x.row[4] || x.row[4] === "高频");
+  const mid = fresh.filter((x) => x.row[4] === "中高频");
+  if (pool.length || mid.length) return { due, fresh: pool.length ? pool : mid, next, limit };
   return { due, fresh, next, limit };
 }
 function words(extend = false) {
   tracking = false;
   const now = Date.now(),
     plan = day();
-  const { due, fresh, next, limit } = wordQueue(mode, now);
+  const { due, fresh, next, limit } = wordQueue(now);
   const difficult = Object.entries(db.levels)
-    .filter(([, s]) => s.difficult > 0)
+    .filter(([, s]) => s && s.difficult > 0)
     .sort((a, b) => b[1].difficult - a[1].difficult);
   const list = difficult
     .slice(0, 15)
     .map(([id, s]) => {
-      const [word, meaning, skill] = JSON.parse(id);
+      const [word, meaning] = JSON.parse(id);
       return (
         '<div class="row line"><span>' +
-        esc([word, meaning, skill].join(" · ")) +
+        esc([word, meaning].filter(Boolean).join(" · ")) +
         "</span><small>累计忘记 " +
         Number(s.misses) +
         " 次 · " +
@@ -1228,67 +1215,56 @@ function words(extend = false) {
   const graded = plan.gradedWords || 0;
   const dailyCap = db.dailyCap || 45;
   const allRows = [...new Map([...db.words, ...seedWords].map((r) => [r[0] + "|" + r[1], r])).values()];
-  const counts=Object.fromEntries(abilities.map(a=>[a,allRows.filter(r=>a==="替换"?r[3]||gWord(r[0])?.synonyms?.length:a==="词性"?r[2]:r[1]).length]));
-  const totalItems=Object.values(counts).reduce((a,b)=>a+b,0);
   const learned = Object.values(db.levels).filter((v) => v && v.attempts).length;
   const mastered = Object.values(db.levels).filter((v) => v && v.graduated).length;
-  const statByAbility = {};
-  for (const k of Object.keys(db.levels)) {
-    const v = db.levels[k];
-    if (!v || !v.attempts) continue;
-    let st;
-    try { st = JSON.parse(k); } catch { continue; }
-    const ab = st[2];
-    if (!ab) continue;
-    statByAbility[ab] = statByAbility[ab] || { learned: 0, mastered: 0 };
-    statByAbility[ab].learned++;
-    if (v.graduated) statByAbility[ab].mastered++;
-  }
+  const cov = [
+    ["近义", allRows.filter((r) => r[3] || (gWord(r[0])?.synonyms || []).length).length],
+    ["搭配", allRows.filter((r) => (gWord(r[0])?.phrases || []).length).length],
+    ["词族", allRows.filter((r) => (gWord(r[0])?.family || []).length).length],
+    ["例句", allRows.filter((r) => gWord(r[0])?.example).length],
+  ];
   if (extend === true) plan.wordExtension = (plan.wordExtension || 0) + 5;
   const allowance = budget + (plan.wordExtension || 0);
   const remaining = spent < allowance * 60;
-  const canAdd = (plan.newWords || 0) < limit || mode !== "智能混合";
+  const canAdd = (plan.newWords || 0) < limit;
   const capHit = graded >= dailyCap;
   card = remaining && !capHit ? nextCard(due, canAdd ? fresh : []) : null;
-  main.innerHTML = `<div class="row"><h1>词汇训练</h1>${select(["智能混合", ...abilities], mode, "mode=this.value;words()")}</div>
-  <section><div class="row"><b>到期 ${due.length} 项</b><span>今日新学 ${plan.newWords || 0} 项 · 建议 ${limit} 项</span><span>已用 ${format(spent)} / ${allowance} 分钟</span></div>
+  main.innerHTML = `<div class="row"><h1>词汇训练</h1><span class="muted">以单词为核 · 一张卡覆盖 词义 / 词性 / 听辨 / 拼写 / 替换</span></div>
+  <section><div class="row"><b>到期 ${due.length} 词</b><span>今日新学 ${plan.newWords || 0} 词 · 建议 ${limit} 词</span><span>已用 ${format(spent)} / ${allowance} 分钟</span></div>
   <progress max="${allowance * 60}" value="${spent}"></progress>
   ${notice ? '<div class="good">' + esc(notice) + "</div>" : ""}
-  <section><div class="row"><b>词汇进度</b><span>每日上限 <input type=\"number\" min=\"10\" value=\"${dailyCap}\" style=\"width:4.5em\" onchange=\"db.dailyCap=Math.max(10,+this.value||45);save();words()\"></span><span>已学 ${learned} / ${totalItems} 项</span><span>已掌握 ${mastered} 项</span><span>今日 ${graded} / ${dailyCap} 词</span></div>
-  <progress max="${dailyCap}" value="${graded}"></progress></section>
-  <section><div class="row"><b>各能力进度</b>${abilities.map((a) => `<span>${a} ${(statByAbility[a] || {}).learned || 0}/${counts[a]}${(statByAbility[a] || {}).mastered ? " · 掌握 " + statByAbility[a].mastered : ""}</span>`).join("")}</div>
-  <div class="row"><span>浏览整个词库（含中文/词性/同义替换，可点发音）</span>${button("📖 快速浏览词库", "browse()")}</div></section>
-    <small>新词随机出现，到期项按优先级分组乱序。混合模式先复习，再按今日核心题型引入新项。单项模式可额外学习。每日默认 45 词（可改）；按遗忘曲线 1/2/4/7/15/30/60 天循环，连续记得越多间隔跳得越快，连续 4 次记得计为掌握，仍保留长期复习。</small></section>`;
+  <section><div class="row"><b>词汇进度</b><span>每日上限 <input type=\"number\" min=\"10\" value=\"${dailyCap}\" style=\"width:4.5em\" onchange=\"db.dailyCap=Math.max(10,+this.value||45);save();words()\"></span><span>已学 ${learned} / ${allRows.length} 词</span><span>已掌握 ${mastered} 词</span><span>今日 ${graded} / ${dailyCap} 词</span></div>
+  <progress max="${dailyCap}" value="${graded}"></progress>
+  <div class="row"><small>词条覆盖：${cov.map(([k, v]) => k + " " + v).join(" · ")}</small></div></section>
+  <section><div class="row"><span>浏览整个词库（含中文/词性/同义替换/搭配，可点发音）</span>${button("📖 快速浏览词库", "browse()")}</div></section>
+    <small>每个单词一张卡：看中文＋词性 → 拼写或口述英文（▶ 听发音可练听辨）→ 核对后同屏展示释义、词性、近义、搭配、词族和例句，只评一次（忘记/模糊/记得）。按遗忘曲线 1/2/4/7/15/30/60 天安排，连续记得越多间隔跳得越快，连续 4 次记得计为掌握，仍保留长期复习。每日默认 45 词（可改）。</small></section>`;
   if (list)
     main.innerHTML +=
-      "<details><summary>易忘项 · " +
+      "<details><summary>易忘词 · " +
       difficult.length +
-      " 项，优先展示前 15 项</summary>" +
+      " 个，优先展示前 15 个</summary>" +
       list +
       "</details>";
   notice = "";
   if (!card) {
     main.innerHTML += `<section><h2>${capHit ? "今日已背满 " + dailyCap + " 词，明天继续" : remaining ? "本轮已完成" : "已达到今日词汇时间预算"}</h2>
-    <p>${Number.isFinite(next) ? "下次复习 · " + timeLabel(next, now) : "可切换其他能力练习。"}</p>
+    <p>${Number.isFinite(next) ? "下次复习 · " + timeLabel(next, now) : "可去专项练真题。"}</p>
     ${button(remaining ? "刷新到期任务" : "再练 5 分钟", remaining ? "words()" : "words(true)")}
     ${button("返回今日计划", "go(0)", "primary")}</section>`;
-    if (mode === "智能混合") finish(0, true);
+    finish(0, true);
     return;
   }
   tracking = true;
-  const { row, ability, state } = card;
-  if (mode === "智能混合" && plan.done.includes(0)) finish(0, false);
-  const prompt =
-    ability === "听辨"
-      ? "听录音，说出意思"
-      : ability === "拼写"
-        ? displayWord(row)[1]
-        : row[0];
-  main.innerHTML += `<section class="hero"><p>${ability} · ${state ? "复习" : "新学"} · 累计忘记 ${state?.misses || 0} 次</p>
-  <h1>${esc(prompt)}</h1>${button("▶ 发音", "speak(card.row[0])")}
-  ${input("guess", "", "输入答案或口头自测")} ${button("核对", "reveal()", "primary")}
+  const { row, state } = card;
+  if (plan.done.includes(0)) finish(0, false);
+  const info = displayWord(row);
+  const prompt = info[1] || row[1] || row[0];
+  const part = info[2] || row[2] || "";
+  main.innerHTML += `<section class="hero"><p>单词卡 · ${state ? "复习" : "新学"} · 累计忘记 ${state?.misses || 0} 次</p>
+  <h1>${esc(prompt)}</h1><p class="muted">${esc(part)} · 看中文写单词（可只口述），顺带回忆近义/搭配</p>${button("▶ 听发音", "speak(card.row[0])")}
+  ${input("guess", "", "输入英文拼写或口头自测")} ${button("核对", "reveal()", "primary")}
   <div id="result"></div></section>
-  <details><summary>复习规则</summary>记得后逐步间隔 1、2、4、7、15、30、60 天，连续记得会跳档。模糊则 30 分钟后复测。忘记后按近期错误负担缩短到 5、3、2 分钟。回忆成功后逐步恢复正常间隔。默认按 60 天冲刺，设置考试日期后以该日为准。跨过考前一天的长间隔会提前到考前一天。</details>`;
+  <details><summary>复习规则</summary>每个词一张卡、一次评分：看中文释义和词性 → 拼写（或口述）英文 → 核对后同屏显示词义、词性、近义、搭配、词族和例句。记得后逐步间隔 1、2、4、7、15、30、60 天，连续记得会跳档。模糊则 30 分钟后复测。忘记后按近期错误负担缩短到 5、3、2 分钟。默认按 60 天冲刺，设置考试日期后以该日为准。</details>`;
 }
 function displayWord(row){
   const gw=gWord(row[0]);
@@ -1380,8 +1356,7 @@ function cardDetails(row) {
 function reveal() {
   const { row, ability, state } = card;
   const typed = $("guess").value.trim();
-  const wrong =
-    ability === "拼写" && typed && row[0].toLowerCase() !== typed.toLowerCase();
+  const wrong = typed && row[0].toLowerCase() !== typed.toLowerCase();
   const now = Date.now();
   const grades = wrong ? ["忘记"] : ["忘记", "模糊", "记得"];
   $("result").innerHTML =
@@ -1415,8 +1390,6 @@ function rate(grade) {
   if (!state) day().newWords = (day().newWords || 0) + 1;
   notice =
     row[0] +
-    " · " +
-    ability +
     " · " +
     timeLabel(effectiveDue(updated, now), now) +
     "复习";
@@ -1746,17 +1719,32 @@ async function restore(el) {
     alert("无法恢复，请检查进度文件。");
   }
 }
+function mergeLegacyLevels() {
+  const out = {};
+  let changed = false;
+  for (const [k, v] of Object.entries(db.levels || {})) {
+    if (!v) continue;
+    let arr;
+    try { arr = JSON.parse(k); } catch { changed = true; continue; }
+    if (!Array.isArray(arr) || !arr[0]) { changed = true; continue; }
+    const nk = JSON.stringify([arr[0], arr[1]]);
+    if (arr.length <= 2) { out[nk] = v; continue; }
+    changed = true;
+    const prev = out[nk];
+    const score = (x) => (x ? (x.graduated ? 1e6 : 0) + (x.hits || 0) * 100 + (x.step || 0) : -1);
+    if (score(v) > score(prev)) out[nk] = { ...v, attempts: ((prev && prev.attempts) || 0) + (v.attempts || 0) };
+    else if (prev) prev.attempts = (prev.attempts || 0) + (v.attempts || 0);
+  }
+  if (changed) { db.levels = out; save(); }
+}
+
+mergeLegacyLevels();
+
 go(0);
 
 function wordRowState(w) {
-  // 该词的 5 个能力项里，有没有毕业 / 学过
-  let learned = 0, graduated = 0;
-  for (const a of abilities) {
-    const st = db.levels[JSON.stringify([w[0], w[1], a])];
-    if (st && st.attempts) learned++;
-    if (st && st.graduated) graduated++;
-  }
-  return graduated ? "已掌握" : learned ? "学习中" : "未学";
+  const st = db.levels[JSON.stringify([w[0], w[1]])];
+  return st && st.graduated ? "已掌握" : st && st.attempts ? "学习中" : "未学";
 }
 function browse() {
   const allRows = [...new Map([...db.words, ...seedWords].map((r) => [r[0] + "|" + r[1], r])).values()];
