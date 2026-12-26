@@ -23,8 +23,12 @@ let db = JSON.parse(localStorage.getItem(key) || "null") || {
 function save() {
   try {
     localStorage.setItem(key, JSON.stringify(db));
+    window.warnedStorage=false;
+    return true;
   } catch {
-    alert("存储空间不足，请导出备份。");
+    if(!window.warnedStorage)alert("浏览器存储不可用或空间不足。请立即导出进度备份，本次 AI 导入将撤回。");
+    window.warnedStorage=true;
+    return false;
   }
 }
 function download(name, data) {
@@ -63,8 +67,12 @@ for (const event of ["pointerdown", "keydown", "scroll", "input"]) {
   );
 }
 function go(n) {
+  main.querySelectorAll('audio').forEach(a=>a.pause());
+  if(examSession)save();
+  examSession=null;
   window.speechSynthesis?.cancel();
   currentAudio?.pause();
+  $("audioBar")?.remove();
   page = n;
   tracking = false;
   document.querySelector("nav").innerHTML = names
@@ -80,7 +88,7 @@ function dailyFocus(age) {
     .sort((a, b) => Number(b.id) - Number(a.id))
     .slice(0, 24);
   const scores = types.map((_, type) => {
-    if (nextExercise(type) === undefined) return -1;
+    const real=type<4?examFirst(type):[];
     if (age < 7) return type === defaultType ? 2 : 1;
     const sample = recent.filter((r) => r.task.type === type);
     const errors = sample.filter(
@@ -92,11 +100,11 @@ function dailyFocus(age) {
         r.blind?.review,
     ).length;
     const weight = [1.3, 1.5, 1, 0.45, 1, 1][type];
-    const last = sample[0];
+    const last = [sample[0],real[0]].filter(Boolean).sort((a,b)=>b.date.localeCompare(a.date))[0];
     const gap = last
       ? (Date.parse(today()) - Date.parse(last.date)) / 86400000
       : 7;
-    return weight * ((errors + 1) / (sample.length + 2) + Math.min(gap, 7) / 7);
+    return weight * ((errors + real.filter(x=>!x.correct||examGuess(x)).length + 1) / (sample.length + real.length + 2) + Math.min(gap, 7) / 7);
   });
   return Math.max(...scores) < 0
     ? defaultType
@@ -161,7 +169,7 @@ function home() {
     : 60 - age + 1;
   const reviews = wordQueue("智能混合", Date.now());
   if (
-    reviews.due.length &&
+    reviews.due.length && (plan.gradedWords||0)<(db.dailyCap||45) &&
     plan.done.includes(0) &&
     (plan.wordSeconds || 0) < wordBudget(plan) * 60
   )
@@ -203,7 +211,7 @@ function home() {
  <label>追加专项（逗号分隔） ${input("extra", plan.extra.join(","), "听力,作文")}</label>
  ${button("保存", "adjust()")}</details></section>
  <section><h2>学习提醒</h2><p>${age <= 7 ? "首周分六项摸底，每天完成一项，记录独立作答与用时。" : "优先复习最近的薄弱项。"}</p><p>待回顾 ${db.history.filter((r) => r.retry && !r.done).length} 题</p>
- ${button("专项训练", "go(1)")} ${button("导入 AI 反馈", "go(5)")}</section></div>`;
+ ${button("真题 · "+types[plan.focus], "go(1);nextReal(day().focus)")} ${button("导入 AI 反馈", "go(5)")}</section></div>`;
 }
 function adjust() {
   const p = day();
@@ -250,7 +258,7 @@ function defer() {
 function practice() {
   d = null;
   main.innerHTML =
-    '<h1>专项训练</h1><section class="tiles">' +
+    '<h1>专项训练</h1>'+examHub()+writingMenu()+'<h2>短时微练习</h2><section class="tiles">' +
     types
       .map(
         (t, i) =>
@@ -299,27 +307,10 @@ function nextExercise(type, source) {
     .sort((a, b) => latest.get(a).date.localeCompare(latest.get(b).date))[0];
 }
 function pick(type, locate = false) {
+  if(!locate&&(Object.values(db.examDrafts||{}).some(s=>s.type===type)||(type>=4&&gptBase().topics.some(t=>db.drafts[writingIndex(t.paper,type)]))))return nextReal(type);
   const next = nextExercise(type);
   if (next !== undefined) return openTask(next, locate);
-  practice();
-  const record = db.history.findIndex((r) => r.task.type === type);
-  main.insertAdjacentHTML(
-    "afterbegin",
-    "<section><h2>" +
-      types[type] +
-      " · 今天的新题和到期错题已做完</h2><p>可手动重练，或把最近一题发给外部 AI 补充新题。</p>" +
-      (record < 0
-        ? ""
-        : button(
-            "复制批改与出题提示词",
-            "copyText(aiText(db.history[" + record + "]))",
-            "primary",
-          )) +
-      " " +
-      button("导入反馈", "go(5)") +
-      "</section>",
-  );
-  window.scrollTo(0, 0);
+  nextReal(type);
 }
 function guessed(r) {
   return r.work.confidence === "纯猜" || r.work.tags.includes("随机");
@@ -358,9 +349,9 @@ function addLookups(record) {
     };
   }
 }
-function openTask(i, locate = false) {
+function openTask(i, locate = false, provided=null) {
   idx = i;
-  q = all()[i];
+  q = provided || all()[i];
   d = db.drafts[i] ??= {
     locate,
     marks: {},
@@ -384,23 +375,26 @@ function set(k, v) {
   d[k] = v;
   save();
 }
-function markText(s, id) {
+function markText(s, id,marks=d.marks) {
   return s
     .split(/(\s+)/)
     .map((w, i) =>
       w.trim()
-        ? `<span class="word ${d.marks[id]?.includes(i) ? "mark" : ""}" data-group="${id}" data-id="${i}">${esc(w)}</span>`
+        ? `<span class="word ${marks[id]?.includes(i) ? "mark" : ""}" data-group="${id}" data-id="${i}">${esc(w)}</span>`
         : w,
     )
     .join("");
 }
 function toggleWord(el) {
+  if(examSession?.submitted)return;
+  if(examSession?.type===1)return toggleEvidence(el);
   const a = (d.marks[el.dataset.group] ??= []);
   const i = +el.dataset.id;
   if (a.includes(i)) a.splice(a.indexOf(i), 1);
   else a.push(i);
   el.classList.toggle("mark", a.includes(i));
   save();
+  if(examSession)updateMatchQuick();
   if ($("quick"))
     $("quick").textContent = marked(q.prompt, "prompt") || "点击题干划词";
 }
@@ -412,6 +406,7 @@ function marked(s, k) {
 }
 main.addEventListener("click", (e) => {
   if (!e.target.matches(".word")) return;
+  e.preventDefault();
   const range = getSelection();
   if (range.isCollapsed) toggleWord(e.target);
 });
@@ -501,11 +496,11 @@ function draw() {
  ${t === 3 ? "空格需要 " + select(parts, d.need, "set('need',this.value)") + "<p>给每个备选词标词性，再点击字母填空。</p>" : ""}
  ${waiting ? button("保存划词，展开原文", "startEvidence()", "primary") : locating ? "<p>目标 60 秒。先划能回答问题的文字，找不到也可以如实提交。</p>" + button("记录定位，显示选项", "lockLocation()", "primary") : choices}
  ${d.preview ? "<small>已保存首次预读。后续改划仅用于作答复盘。</small>" : ""}
- ${t === 5 ? select(templates, d.template, "set('template',this.value);draw()") + "<label>模板<textarea oninput=\"set('template',this.value)\">" + esc(d.template) + "</textarea></label>" : ""}
+ ${t === 5 ? select([...new Set([d.template,...templates,...(gHandbook().essay_templates||[]).map(x=>x.template).filter(Boolean)])], d.template, "set('template',this.value);draw()") + "<label>模板<textarea oninput=\"set('template',this.value)\">" + esc(d.template) + "</textarea></label>" : ""}
  ${
    t >= 4
      ? `<label>${t === 4 ? "原本不会写的表达 → 我的替代说法" : "主题 → 理由 → 具体例子"}<textarea oninput="set('strategy',this.value)">${esc(d.strategy)}</textarea></label>
- <label>英文作答<textarea rows="7" oninput="set('text',this.value)">${esc(d.text)}</textarea></label>`
+ <label>英文作答 · <span id="wordCount">${d.text.trim().split(/\s+/).filter(Boolean).length}</span> 词<textarea rows="7" oninput="set('text',this.value);$('wordCount').textContent=this.value.trim().split(/\\s+/).filter(Boolean).length">${esc(d.text)}</textarea></label>`
      : ""
  }
  ${!waiting && !locating && t > 0 && t < 4 ? "把握程度 " + select(["记不清", "有把握", "部分把握", "纯猜"], d.confidence, "set('confidence',this.value)") : ""}
@@ -534,7 +529,7 @@ function lookup() {
   const match = wordFor(w);
   if (w && !d.lookups.includes(w)) d.lookups.push(w);
   $("meaning").textContent = match
-    ? match.join(" · ") + " · 交卷后加入认义复习"
+    ? displayWord(match).join(" · ") + " · 交卷后加入认义复习"
     : "未收录，交卷后可随批改导出补义";
   save();
 }
@@ -685,7 +680,7 @@ function commit(skip = false) {
   if (day().focus === q.type) {
     day().coreSeconds =
       (day().coreSeconds || 0) + (d.todaySeconds?.[today()] || 0);
-    if (day().coreSeconds >= day().cost * 60) finish(1, true);
+    if (idx<0 || day().coreSeconds >= day().cost * 60) finish(1, true);
   }
   save();
   go(3);
@@ -1018,10 +1013,10 @@ async function copyText(s) {
   }
 }
 function review() {
-  tracking = db.history.length > 0;
+  tracking = db.history.length > 0 || !!db.examSessions?.length;
   main.innerHTML =
     "<h1>练习复盘</h1><p>参考范围按句或段核对。把批改文件发给外部 AI，再到资料页导入 JSON。新题会出现在原题下方，查词补义会进入背词复习。</p>" +
-    (db.history
+    (db.examSessions?.length?examReport():"") + (db.history
       .map((r, i) => {
         const t = r.task,
           w = r.work;
@@ -1045,7 +1040,7 @@ function review() {
  ${feedbackHTML(r, i)}
  <div class="bar">${button("复制批改与出题提示词", "copyText(aiText(db.history[" + i + "]))", "primary")}
  ${button("导出批改文件", "download('CET-" + r.id + ".txt',aiText(db.history[" + i + "]))")}
- ${button("重练", "go(1);openTask(" + r.idx + ")")}
+ ${button("重练", "go(1);openTask(" + r.idx + ",false,db.history["+i+"].task)")}
  ${button(r.retry && !r.done ? "移出复习" : "加入复习", "toggleReview(" + i + ")")}</div></section>`;
       })
       .join("") || "完成一道练习后，在这里查看过程与答案。");
@@ -1070,7 +1065,7 @@ function afterDays(now, days) {
   return date.getTime();
 }
 function wordBudget(plan) {
-  return Math.max(45, Math.round(plan.minutes * 1.5));
+  return Math.max(1, Math.round(plan.minutes / 4));
 }
 function wordState(id) {
   const old = db.levels[id];
@@ -1108,7 +1103,7 @@ function schedule(previous, grade, now) {
     step = 0;
   }
   const graduated = remembered && hits >= 4;
-  if (graduated) due = afterDays(now, 3650);
+  
   return {
     date: new Date(now).toLocaleDateString("sv-SE"),
     ok: remembered,
@@ -1140,7 +1135,7 @@ function effectiveDue(state, now) {
 }
 function timeLabel(due, now) {
   if (due <= now) return "已到期";
-  if (due - now < 30 * minute && due !== afterDays(now, 1))
+  if (due - now <= 60 * minute && due !== afterDays(now, 1))
     return Math.ceil((due - now) / minute) + " 分钟后";
   return new Date(due).toLocaleDateString("zh-CN", {
     month: "numeric",
@@ -1179,11 +1174,11 @@ function wordQueue(filter, now) {
       if (filter !== "智能混合" && filter !== ability) continue;
       const id = JSON.stringify([row[0], row[1], ability]);
       const state = wordState(id);
-      if (state?.graduated) continue;
+      if (state?.graduated && state.due-now>61*86400000) state.due=afterDays(now,15);
       const item = { row, id, ability, state };
       if (!state) {
         const field = ability === "词性" ? 2 : ability === "替换" ? 3 : 1;
-        if (ability === first && row[field]) fresh.push(item);
+        if (ability === first && (row[field] || (field===3 && gWord(row[0])?.synonyms?.length))) fresh.push(item);
         continue;
       }
       const when = effectiveDue(state, now);
@@ -1197,7 +1192,12 @@ function wordQueue(filter, now) {
   const daysLeft = db.exam
     ? (Date.parse(db.exam) - Date.parse(today())) / 86400000
     : 60 - age;
-  const limit = db.dailyCap || 45;
+  const limit = Math.min(db.dailyCap||45,daysLeft<=3?4:Math.ceil(wordBudget(plan)*2));
+  if(filter==="智能混合"){
+    const pool=fresh.filter(x=>!x.row[4]||x.row[4]==="高频");
+    const mid=fresh.filter(x=>x.row[4]==="中高频");
+    if(pool.length||mid.length)return {due,fresh:pool.length?pool:mid,next,limit};
+  }
   return { due, fresh, next, limit };
 }
 function words(extend = false) {
@@ -1228,7 +1228,8 @@ function words(extend = false) {
   const graded = plan.gradedWords || 0;
   const dailyCap = db.dailyCap || 45;
   const allRows = [...new Map([...db.words, ...seedWords].map((r) => [r[0] + "|" + r[1], r])).values()];
-  const totalItems = allRows.length * abilities.length;
+  const counts=Object.fromEntries(abilities.map(a=>[a,allRows.filter(r=>a==="替换"?r[3]||gWord(r[0])?.synonyms?.length:a==="词性"?r[2]:r[1]).length]));
+  const totalItems=Object.values(counts).reduce((a,b)=>a+b,0);
   const learned = Object.values(db.levels).filter((v) => v && v.attempts).length;
   const mastered = Object.values(db.levels).filter((v) => v && v.graduated).length;
   const statByAbility = {};
@@ -1255,9 +1256,9 @@ function words(extend = false) {
   ${notice ? '<div class="good">' + esc(notice) + "</div>" : ""}
   <section><div class="row"><b>词汇进度</b><span>每日上限 <input type=\"number\" min=\"10\" value=\"${dailyCap}\" style=\"width:4.5em\" onchange=\"db.dailyCap=Math.max(10,+this.value||45);save();words()\"></span><span>已学 ${learned} / ${totalItems} 项</span><span>已掌握 ${mastered} 项</span><span>今日 ${graded} / ${dailyCap} 词</span></div>
   <progress max="${dailyCap}" value="${graded}"></progress></section>
-  <section><div class="row"><b>各能力进度</b>${abilities.map((a) => `<span>${a} ${(statByAbility[a] || {}).learned || 0}/${allRows.length}${(statByAbility[a] || {}).mastered ? " · 掌握 " + statByAbility[a].mastered : ""}</span>`).join("")}</div>
+  <section><div class="row"><b>各能力进度</b>${abilities.map((a) => `<span>${a} ${(statByAbility[a] || {}).learned || 0}/${counts[a]}${(statByAbility[a] || {}).mastered ? " · 掌握 " + statByAbility[a].mastered : ""}</span>`).join("")}</div>
   <div class="row"><span>浏览整个词库（含中文/词性/同义替换，可点发音）</span>${button("📖 快速浏览词库", "browse()")}</div></section>
-    <small>新词随机出现，到期项按优先级分组乱序。混合模式先复习，再按今日核心题型引入新项。单项模式可额外学习。每日默认 45 词（可改）；按遗忘曲线 1/2/4/7/15/30/60 天循环，连续记得越多间隔跳得越快，连续 4 次记得就毕业不再出现。</small></section>`;
+    <small>新词随机出现，到期项按优先级分组乱序。混合模式先复习，再按今日核心题型引入新项。单项模式可额外学习。每日默认 45 词（可改）；按遗忘曲线 1/2/4/7/15/30/60 天循环，连续记得越多间隔跳得越快，连续 4 次记得计为掌握，仍保留长期复习。</small></section>`;
   if (list)
     main.innerHTML +=
       "<details><summary>易忘项 · " +
@@ -1281,17 +1282,23 @@ function words(extend = false) {
     ability === "听辨"
       ? "听录音，说出意思"
       : ability === "拼写"
-        ? row[1]
+        ? displayWord(row)[1]
         : row[0];
   main.innerHTML += `<section class="hero"><p>${ability} · ${state ? "复习" : "新学"} · 累计忘记 ${state?.misses || 0} 次</p>
   <h1>${esc(prompt)}</h1>${button("▶ 发音", "speak(card.row[0])")}
   ${input("guess", "", "输入答案或口头自测")} ${button("核对", "reveal()", "primary")}
   <div id="result"></div></section>
-  <details><summary>复习规则</summary>记得后逐步间隔 1、2、4、7、14、28 天。模糊则 12 分钟后复测。忘记后按近期错误负担缩短到 5、3、2 分钟。回忆成功后逐步恢复正常间隔。默认按 60 天冲刺，设置考试日期后以该日为准。跨过考前一天的长间隔会提前到考前一天。</details>`;
+  <details><summary>复习规则</summary>记得后逐步间隔 1、2、4、7、15、30、60 天，连续记得会跳档。模糊则 30 分钟后复测。忘记后按近期错误负担缩短到 5、3、2 分钟。回忆成功后逐步恢复正常间隔。默认按 60 天冲刺，设置考试日期后以该日为准。跨过考前一天的长间隔会提前到考前一天。</details>`;
+}
+function displayWord(row){
+  const gw=gWord(row[0]);
+  if(!gw||db.words.includes(row)||(!gw.priority&&!gptStore().words?.[row[0]]))return row;
+  return [row[0],gw.meaning||row[1],gw.part||row[2],...row.slice(3)];
 }
 function cardDetails(row) {
   const [word, meaning, part, personal] = row;
   const gw = gWord(word);
+  const info=displayWord(row);
   const entry = wordCards.find(
     (item) => item[0] === word.toLowerCase() && item[1] === meaning,
   );
@@ -1299,7 +1306,7 @@ function cardDetails(row) {
     '<div class="row"><strong>' +
     esc(word) +
     "</strong><b>" +
-    esc([part, meaning].filter(Boolean).join(" · ")) +
+    esc([row[4],info[2],info[1]].filter(Boolean).join(" · ")) +
     "</b></div>";
   if (!entry) {
     return (
@@ -1428,8 +1435,8 @@ function report() {
   ];
   const _todayN = db.history.filter((r) => r.date === today()).length;
   const _todayOk = db.history.filter((r) => r.date === today() && r.correct).length;
-  const _strat = {};
-  for (const r of db.history) {
+  const _strat = examStrategies();
+  for (const r of firstTries(db.history)) {
     if (r.task.type !== 0) continue;
     for (const tg of (r.work && r.work.tags) || []) {
       _strat[tg] = _strat[tg] || { n: 0, ok: 0 };
@@ -1444,11 +1451,11 @@ function report() {
         "</section>"
       : "<section><h2>应试技巧回测</h2><p>还没有带策略标签的听力记录——做听力时勾选答题依据，这里会按策略统计正确率。</p></section>";
   main.innerHTML =
-    skillReport() +
+    "<h1>学习报告</h1>"+examReport() + skillReport() +
     _stratHtml +
-    gptStrategyHtml() +
-    `<section><p>一句话总结：今天做了 ${_todayN} 题（对 ${_todayOk}），累计 ${db.history.length} 题；背词已掌握 ${Object.values(db.levels).filter((v) => v && v.graduated).length} 项。</p></section>` +
-    "<h1>学习报告</h1><section><h2>下一周怎么练</h2><p>导出最近 20 次练习、划线、能力记录与规划提示词。到资料页导入 AI 返回的七天计划。</p>" +
+    "<section><h2>听力建议</h2>"+esc(strategyAdvice())+"</section>"+gptStrategyHtml() +
+    `<section><p>短练与写译 · 今天做了 ${_todayN} 题（对 ${_todayOk}），累计 ${db.history.length} 题；背词已掌握 ${Object.values(db.levels).filter((v) => v && v.graduated).length} 项。</p></section>` +
+    "<section><h2>下一周怎么练</h2><p>导出最近 20 次练习、划线、能力记录与规划提示词。到资料页导入 AI 返回的七天计划。</p>" +
     button("导出给 AI · 调整计划", "exportWeek()", "primary") +
     "</section><section><h2>首次作答与重练</h2><p>数字为答对数 / 作答数。首次独立排除纯猜、提示、查词和已记录的重播或未播放。未标把握程度单独列出。</p>" +
     types
@@ -1535,6 +1542,7 @@ function exportWeek() {
       minutes: day().minutes,
       exam: db.exam,
       history: db.history.slice(0, 20).map(weeklyRecord),
+      exams:db.examSessions?.slice(0,20),
       levels: db.levels,
     }),
   ];
@@ -1589,7 +1597,7 @@ function resources() {
   main.innerHTML += realReadHTML();
   main.innerHTML += clozeListHTML();
   main.innerHTML += matchListHTML();
-  main.innerHTML += gptImportHTML();
+  main.querySelector("section").insertAdjacentHTML("afterend",gptImportHTML());
   main.innerHTML += glossaryAudit();
   gptStatus();
 }
@@ -1600,6 +1608,9 @@ function importFeedback() {
   try {
     const f = parseReply($("feedback").value);
     if (f.week) return importWeek(f.week);
+    if(f.kind==="preview-v1"||f.kind==="strategy-text-v1"||f.paper||f.word||f.words||f.modules||f.essay_templates||Array.isArray(f)){
+      $("gptIn").value=JSON.stringify(f);importGpt();$("gptStatus").scrollIntoView();return;
+    }
     if (f.kind) return acceptFeedback(f);
     if (f.skills)
       throw Error("能力批改缺少 kind，请保留原提示词中的版本标识。");
@@ -1751,13 +1762,27 @@ function browse() {
   const allRows = [...new Map([...db.words, ...seedWords].map((r) => [r[0] + "|" + r[1], r])).values()];
   const q = (window._browseQ || "").trim().toLowerCase();
   const rows = q
-    ? allRows.filter((r) => (String(r[0]) + " " + String(r[1] || "")).toLowerCase().includes(q))
+    ? allRows.filter((r) => (String(r[0]) + " " + String(displayWord(r)[1] || "")).toLowerCase().includes(q))
     : allRows;
   window._browseList = rows;
   main.innerHTML = `<div class="row"><h1>词库快速浏览</h1>${button("← 返回背词", "words()", "primary")}</div>
   <p>共 ${allRows.length} 个词，当前显示 ${rows.length} 个。点 ▶ 听发音；此页只浏览不计数。</p>
-  <input placeholder="搜索英文或中文" value="${esc(window._browseQ || "")}" oninput="window._browseQ=this.value;browse()" style="width:100%">
-  <section>` + rows.map((r, i) => `<div class="row line"><span><b>${esc(r[0])}</b> ${esc(r[1] || "")} <small>${esc(r[2] || "")} ${esc(r[3] || "")} ${esc(r[4] || "")} · ${wordRowState(r)}</small></span>${button("▶ 发音", "browseSpeak(" + i + ")")}</div>`).join("") + `</section>`;
+  <input placeholder="搜索英文或中文" value="${esc(window._browseQ || "")}" oninput="if(!event.isComposing)filterWords(this)" oncompositionend="filterWords(this)" style="width:100%">
+  <section>` + rows.map(displayWord).map((r, i) => `<div class="row line"><span><b>${esc(r[0])}</b> ${esc(r[1] || "")} <small>${esc(r[2] || "")} ${esc(r[3] || "")} ${esc(r[4] || "")} · ${wordRowState(window._browseList[i])}</small></span>${button("词卡","showCard("+i+",this)")}${button("▶ 发音", "browseSpeak(" + i + ")")}</div>`).join("") + `</section>`;
+}
+function showCard(i,el){
+  const row=el.closest(".line");
+  const old=row.querySelector(".detail");
+  if(old)return old.remove();
+  row.insertAdjacentHTML("beforeend",'<div class="detail" style="width:100%">'+cardDetails(window._browseList[i])+'</div>');
+}
+function filterWords(el){
+  const pos=el.selectionStart;
+  window._browseQ=el.value;
+  browse();
+  const next=main.querySelector("input");
+  next.focus({preventScroll:true});
+  next.setSelectionRange(pos,pos);
 }
 function browseSpeak(i) {
   const w = (window._browseList || [])[i];
@@ -1770,7 +1795,7 @@ function gistHTML() {
   const gid = localStorage.getItem("cet6-gist-id") || "";
   const msg = localStorage.getItem("cet6-gist-msg") || "尚未同步";
   return `<section><h2>云端同步 · GitHub Gist</h2>
-  <p>把进度存到你的私有 Gist，换设备拉取即可接上。需要 fine-grained token，权限只勾 <b>Gists: Read and write</b>；token 只保存在本机浏览器。</p>
+  <p>把进度存到你的非公开 Gist（持链接者可读），换设备拉取即可接上。需要 fine-grained token，权限只勾 <b>Gists: Read and write</b>；token 只保存在本机浏览器。</p>
   <input type="password" id="ghtoken" placeholder="GitHub token（ghp_… / github_pat_…）" value="${esc(tok)}" style="width:100%">
   <input id="gistid" placeholder="gist id（首次留空，上传会自动创建）" value="${esc(gid)}" style="width:100%">
   <p>${button("⬆ 上传到云端", "gistSave()", "primary")} ${button("⬇ 从云端拉取", "gistLoad()")}</p>
@@ -1831,7 +1856,7 @@ async function gistLoad() {
     const data = JSON.parse(content);
     if (!Array.isArray(data.history) || !Array.isArray(data.words) || !data.days || !data.levels)
       throw Error("云端文件格式不对");
-    if (!confirm("云端有 " + data.history.length + " 条练习记录。拉取会替换本机进度，先上传一次更安全。继续？"))
+    if (!confirm("云端有 " + data.history.length + " 条练习记录。拉取会替换本机进度，请先下载本机进度备份。继续？"))
       return;
     localStorage.setItem(key, JSON.stringify(data));
     location.reload();
@@ -1847,11 +1872,14 @@ function mockExam(key) {
   const prev = (db.mock || {})[key];
   main.innerHTML = `<div class="row"><h1>听力模考 · ${esc(meta.title || key)}</h1>${button("← 返回", "go(1)")}</div>
   <section><audio controls preload="none" src="${meta.file}"></audio>
-  <p>25 题 · 音频与答案均来自核对过的真题（懒笔记 + 英语真题网）。${prev ? "上次成绩 " + prev.score + "/" + prev.total + "（" + prev.date + "）" : "还没做过"}</p></section>
-  <section>${data.map((q) => `<div class="row line"><div><b>${q.n}.</b> ${q.options.map((o, i) => `<label style="display:block"><input type="radio" name="mq${q.n}" value="${"ABCD"[i]}"> ${"ABCD"[i]}. ${esc(o)}</label>`).join("")}</div></div>`).join("")}</section>
+  <p>25 题 · 点词划线，点圆点选答案。首次播放锁定预读记录。${window.REAL_LISTEN_DATA[key]?.pieces?.length?"":"本套缺少听力原文。"}${prev ? "上次成绩 " + prev.score + "/" + prev.total + "（" + prev.date + "）" : "还没做过"}</p></section>
+  <section>${data.map((q) => `<div class="row line"><div><b>${q.n}.</b> ${q.options.map((o, i) => `<label style="display:block"><input type="radio" name="mq${q.n}" value="${"ABCD"[i]}"> ${"ABCD"[i]}. ${examMark(o,"o"+q.n+"-"+i,0,key)}</label>`).join("")}</div></div>`).join("")}</section>
   <p>${button("交卷判分", "mockSubmit()", "primary")}</p><div id="mockResult"></div>`;
+  startExam(0,key);
+  document.querySelector("audio").classList.add("examAudio");
 }
 function mockSubmit() {
+  if(!submitExam())return;
   const key = window._mockKey;
   const data = (window.MOCK_LISTEN || {})[key] || [];
   let correct = 0;
@@ -1870,6 +1898,7 @@ function mockSubmit() {
     (wrong.length ? '<div style="margin:8px 0"><b>错题</b></div>' + wrong.map((x) => `<div style="margin:8px 0">${x}</div>`).join("") : "") +
     (blank.length ? "<p>未答：" + blank.join("、") + "</p>" : "") +
     explainAllHtml(key, data.map((q) => [q.n, q.ans])) + "</section>";
+  $("mockResult").scrollIntoView();
 }
 
 function readSets() {
@@ -1889,15 +1918,15 @@ function readingExam(key, only) {
   const prev = (db.readMock || {})[key + (only ? "-" + only : "")];
   main.innerHTML =
     `<div class="row"><h1>仔细阅读 · ${esc(s.title)}${only ? " · Passage " + only : ""}</h1>${button("← 返回", "go(1)")}</div>` +
-    `<section><p>${parts.length} 篇 · ${total} 题 · 每题 1 分 · 建议 ${only ? 8 : 15} 分钟${prev ? " · 上次 " + prev.score + "/" + prev.total + "（" + prev.date + "）" : ""}</p><p class="muted">原文与题目均来自核对过的真题页面（英语真题网），答案已逐题校对。</p></section>` +
+    `<section><p>${parts.length} 篇 · ${total} 题 · 每题 1 分 · 建议 ${only ? 8 : 15} 分钟${prev ? " · 上次 " + prev.score + "/" + prev.total + "（" + prev.date + "）" : ""}</p><p class="muted">先选题号，再点词或拖选原文作为本题的定位依据。切换题号即可查看各题的划线。</p></section>` +
     parts
       .map(
         (p, pi) =>
-          `<details open><summary><b>${esc(p.name)}</b> · 约 ${p.text.split(/\s+/).length} 词（点此收起/展开原文）</summary><section class="paper" style="font-size:17px;max-height:46vh">${esc(p.text).replace(/\n/g, "<br>")}</section></details>` +
-          `<section>${p.qs
+          `<div class="readingSpread"><details open><summary><b>${esc(p.name)}</b> · 约 ${p.text.split(/\s+/).length} 词（点此收起/展开原文）</summary><section class="paper" style="font-size:17px;max-height:46vh">${examMark(p.text,"p"+p.qs[0].n,1,key,only||0).replace(/\n/g, "<br>")}</section></details>` +
+          `<section class="questions">${p.qs
             .map(
               (q) =>
-                `<div class="line"><div><b>${q.n}.</b> ${esc(q.stem)}</div>` +
+                `<div class="line"><div>${button("定位 "+q.n,"switchEvidence("+q.n+")")} ${esc(q.stem)}</div>` +
                 q.options
                   .map(
                     (o, i) =>
@@ -1906,13 +1935,15 @@ function readingExam(key, only) {
                   .join("") +
                 `</div>`,
             )
-            .join("")}</section>`,
+            .join("")}</section></div>`,
       )
       .join("") +
     `<p>${button("交卷判分", "readingSubmit()", "primary")} ${button("← 返回阅读列表", "go(1)")}</p><div id="readResult"></div>`;
   window.scrollTo(0, 0);
+  startExam(1,key,only||0);
 }
 function readingSubmit() {
+  if(!submitExam())return;
   const key = window._readKey;
   const only = window._readOnly || 0;
   const s = readSets().find((x) => x.key === key);
@@ -1974,18 +2005,20 @@ function clozeExam(k) {
   window._clozeKey = k;
   const prev = (db.clozeMock || {})[k];
   const bank = d.bank
-    .map(([l, w]) => `<span style="display:inline-block;min-width:6.6em;margin:5px 8px 5px 0"><b>${l}.</b> ${esc(w)}</span>`)
+    .map(([l, w]) => `<span style="display:inline-block;min-width:6.6em;margin:5px 8px 5px 0"><b>${l}.</b> ${esc(w)} ${posControl("word"+l,"备选词性")}</span>`)
     .join("");
   const body = esc(d.p).replace(/__(2[6-9]|3[0-5])__/g, (m, n) => `<select name="cq${n}" style="padding:1px 5px;border-radius:7px;margin:0 1px;font-size:15px"><option value="">${n}</option>${d.bank.map(([l]) => `<option value="${l}">${l}</option>`).join("")}</select>`);
   main.innerHTML =
     `<div class="row"><h1>选词填空 · ${esc(setLabel(k))}</h1>${button("← 返回", "go(1)")}</div>` +
-    `<section><p>10 题（26–35）· 15 选 10 · 每题 1 分 · 建议 10 分钟${prev ? " · 上次 " + prev.score + "/" + prev.total + "（" + prev.date + "）" : ""}</p>` +
-    `<p class="muted">备选词库（点击空白处下拉选字母，词库里的词可代入试读）</p><div>${bank}</div></section>` +
+    `<section><p>10 题（26–35）· 15 选 10 · 每题 1 分 · 建议 3–5 分钟${prev ? " · 上次 " + prev.score + "/" + prev.total + "（" + prev.date + "）" : ""}</p>` +
+    `<p class="muted">先给备选词标词性。每空先判词性，再选字母。</p><div>${bank}</div></section>` +
     `<section class="paper" style="font-size:17px">${body}</section>` +
     `<p>${button("交卷判分", "clozeSubmit()", "primary")} ${button("← 返回", "go(1)")}</p><div id="clozeResult"></div>`;
   window.scrollTo(0, 0);
+  startExam(3,k);
 }
 function clozeSubmit() {
+  if(!submitExam())return;
   const k = window._clozeKey;
   const d = (window.REAL_CLOZE || {})[k];
   if (!d) return;
@@ -2029,17 +2062,19 @@ function matchExam(k) {
   main.innerHTML =
     `<div class="row"><h1>段落匹配 · ${esc(setLabel(k))}</h1>${button("← 返回", "go(1)")}</div>` +
     `<section><p>10 题（36–45）· ${d.paras.length} 段 · 每题 1 分 · 建议 15 分钟${prev ? " · 上次 " + prev.score + "/" + prev.total + "（" + prev.date + "）" : ""}</p>${d.title ? `<p><b>${esc(d.title)}</b></p>` : ""}<p class="muted">每题在右侧下拉框选段落字母（A–${String.fromCharCode(top)}）；同一段可被选多次。</p></section>` +
-    `<details open><summary>文章（${d.paras.length} 段，点此收起/展开）</summary><section class="paper" style="font-size:16px;max-height:48vh">${d.paras.map(([l, t]) => `<p><b>${l}.</b> ${esc(t)}</p>`).join("")}</section></details>` +
+    `<details open><summary>文章（${d.paras.length} 段，点此收起/展开）</summary><section class="paper" style="font-size:16px;max-height:48vh">${d.paras.map(([l, t]) => `<p><b>${l}.</b> ${examMark(t,"para"+l,2,k)}</p>`).join("")}</section></details>` +
     `<section>${d.qs
       .map(
         ([n, stem]) =>
-          `<div class="row line"><span style="flex:1;min-width:240px"><b>${n}.</b> ${esc(stem)}</span><select name="pmq${n}">${opts}</select></div>`,
+          `<div class="row line"><span style="flex:1;min-width:240px"><b>${n}.</b> ${examMark(stem,"stem"+n,2,k)}</span><select name="pmq${n}">${opts}</select></div>`,
       )
       .join("")}</section>` +
     `<p>${button("交卷判分", "matchSubmit()", "primary")} ${button("← 返回", "go(1)")}</p><div id="matchResult"></div>`;
   window.scrollTo(0, 0);
+  startExam(2,k);
 }
 function matchSubmit() {
+  if(!submitExam())return;
   const k = window._matchKey;
   const d = (window.REAL_MATCH || {})[k];
   if (!d) return;
@@ -2105,7 +2140,7 @@ function gptBase() {
 function gExplain(key) {
   const loc = (gptStore().explain || {})[key];
   const base = (gptBase().explain || {})[key];
-  return loc || base || [];
+  return [...new Map([...(base||[]),...(loc||[]).filter(it=>it.answer===officialAnswer(key,+it.qno))].map(it=>[+it.qno,it])).values()];
 }
 function gTip(type) {
   const loc = (gptStore().tips || {})[type];
@@ -2113,7 +2148,7 @@ function gTip(type) {
   return loc || base || null;
 }
 function gHandbook() {
-  return gptStore().handbook || gptBase().handbook || null;
+  return {...gptBase().handbook,...gptStore().handbook};
 }
 function gStrategy() {
   return gptStore().strategy || gptBase().strategy || "";
@@ -2127,15 +2162,18 @@ function gWord(word) {
 function explainHtml(key, qno) {
   const items = gExplain(key);
   if (!items.length) return "";
-  const it = items.find((x) => Number(x.qno) === Number(qno));
+  const it = db.examAnswers?.[key]?.[qno]?.coach || items.find((x) => Number(x.qno) === Number(qno));
   if (!it) return "";
   let h = '<div class="note" style="margin:6px 0 0;font-size:14px">';
-  if (it.location) h += "<b>定位</b>：" + esc(it.location) + "<br>";
-  if (it.reason) h += "<b>解析</b>：" + esc(it.reason);
+  const row=db.examAnswers?.[key]?.[qno];
+  if(row?.blind)h+="<b>预读盲评</b>　"+esc(row.blind)+"<br>";
+  h+=compareEvidence(it,row);
+  if (it.location) h += (it.candidate?"<b>候选原文</b>　":"<b>原文</b>　") + esc(it.location) + "<br>";
+  if (it.reason) h += (it.manual?"<b>讲解</b>　":("candidate" in it)?"<b>自动参考 · 请核对语境</b>　":"<b>解析</b>　") + esc(it.reason);
   if (it.distractors && Object.keys(it.distractors).length)
-    h += "<br><b>干扰项</b>：" + Object.entries(it.distractors).map(([k, v]) => esc(k) + " · " + esc(v)).join("；");
+    h += "<br><b>其他选项核对点</b>：" + Object.entries(it.distractors).map(([k, v]) => esc(k) + " · " + esc(v)).join("；");
   if (Array.isArray(it.synonyms) && it.synonyms.length)
-    h += "<br><b>同义</b>：" + it.synonyms.map((p) => esc(Array.isArray(p) ? p.join(" = ") : String(p))).join("；");
+    h += "<br><b>词形与近义线索</b>：" + it.synonyms.map((p) => esc(Array.isArray(p) ? p.join(" = ") : String(p))).join("；");
   return h + "</div>";
 }
 function explainAllHtml(key, rows) {
@@ -2143,9 +2181,9 @@ function explainAllHtml(key, rows) {
   if (!items.length) return "";
   const body = rows
     .filter(([n]) => items.some((it) => Number(it.qno) === Number(n)))
-    .map(([n, ans]) => `<div style="margin:8px 0"><b>${n}.</b> 答案 ${esc(ans)}${explainHtml(key, n)}</div>`)
+    .map(([n, ans]) => `<div style="margin:8px 0"><b>${n}.</b> 答案 ${esc(ans)}${evidenceHtml(db.examAnswers?.[key]?.[n])}${explainHtml(key, n)}</div>`)
     .join("");
-  return body ? `<details><summary>AI 逐题解析（T1）</summary>${body}</details>` : "";
+  return body ? `<details><summary>逐题复盘 · 自动定位仅供参考</summary>${body}</details>` : "";
 }
 function gptWordHtml(gw) {
   if (!gw) return "";
@@ -2160,18 +2198,18 @@ function gptWordHtml(gw) {
       }).join("") + "</div></div>"
     );
   };
-  let h = group("同义替换 · T2", gw.synonyms) + group("词组搭配 · T2", gw.phrases) + group("词族 · T2", gw.family);
+  let h = group("近义候选 · 注意语境", gw.synonyms) + group("常见搭配", gw.phrases) + group("词族", gw.family);
   if (gw.example)
-    h += '<div class="lexgroup"><small>例句 · T2</small><div><button onclick="speak(this.textContent)">' + esc(gw.example) + "</button>" + (gw.example_zh ? "<p>" + esc(gw.example_zh) + "</p>" : "") + "</div></div>";
+    h += '<div class="lexgroup"><small>例句 · 译文供参考</small><div><button onclick="speak(this.textContent)">' + esc(gw.example) + "</button>" + (gw.example_zh ? "<p>" + esc(gw.example_zh) + "</p>" : "") + "</div></div>";
   return h;
 }
 function gptSummary() {
-  const g = gptStore();
+  const g = gptStore(), base=gptBase();
   return {
-    explain: Object.keys(g.explain || {}).length,
-    tips: Object.keys(g.tips || {}).length,
-    handbook: Boolean(g.handbook),
-    words: Object.keys(g.words || {}).length,
+    explain: Object.keys({...base.explain,...g.explain}).length,
+    tips: Object.keys({...base.tips,...g.tips}).length,
+    handbook: Boolean(gHandbook()),
+    words: Object.keys({...base.words,...g.words}).length,
     strategy: Boolean(g.strategy),
   };
 }
@@ -2179,11 +2217,11 @@ function gptStatus() {
   const el = document.getElementById("gptStatus");
   if (!el) return;
   const s = gptSummary();
-  el.innerHTML = `<p class="muted">已导入：T1 解析 ${s.explain} 套 · T2 词条 ${s.words} 个 · T3 技巧 ${s.tips} 个题型 · T4 手册 ${s.handbook ? "有" : "无"} · T5 文案 ${s.strategy ? "有" : "无"}</p>`;
+  el.innerHTML = `<p class="muted">内置及已导入 · T1 解析 ${s.explain} 套 · T2 词条 ${s.words} 个 · T3 技巧 ${s.tips} 个题型 · T4 手册 ${s.handbook ? "有" : "无"} · T5 文案 ${s.strategy ? "有" : "无"}</p>`;
 }
 function gptImportHTML() {
   return `<section><h2>AI 内容导入（T1–T5）</h2>
-<p>把 GPT 按 <code>gpt_tasks.json</code> 返回的 JSON 贴到这里或选文件；自动识别：T1 真题解析 <code>{paper, items}</code>、T2 词条 <code>{word,...}</code> 或 <code>{words:[...]}</code>、T3 技巧 <code>{type, modules}</code>、T4 手册 <code>{essay_templates,...}</code>、T5 文案 <code>{kind:"strategy-text-v1", text}</code>。输入包在仓库 <code>gpt_pack/</code>。导入内容只存本机（并随「进度备份」导出）。</p>
+<p>将外部 AI 返回的 JSON 粘贴或上传。支持真题预读盲评、T1 真题解析 <code>{paper, items}</code>、T2 词条 <code>{word,...}</code> 或 <code>{words:[...]}</code>、T3 技巧 <code>{type, modules}</code>、T4 手册 <code>{essay_templates,...}</code>、T5 文案 <code>{kind:"strategy-text-v1", text}</code>。导入内容只存本机（并随「进度备份」导出）。</p>
 <input type="file" accept=".json,.txt,.md" onchange="loadText(this,'gptIn').then(importGpt)">
 <textarea id="gptIn" placeholder="粘贴 GPT 返回的 JSON（单个对象、数组或 {&quot;words&quot;:[...]}）"></textarea>
 ${button("检查并导入", "importGpt()", "primary")} ${button("下载已导入的 AI 内容", "download('gpt-data-'+today()+'.json', JSON.stringify(db.gpt||{}, null, 1))")}
@@ -2192,33 +2230,54 @@ ${button("检查并导入", "importGpt()", "primary")} ${button("下载已导入
 function importGpt() {
   let input;
   try {
-    input = JSON.parse(($("gptIn") || {}).value || "");
+    input = parseReply($("gptIn").value);
   } catch (e) {
     return alert("JSON 解析失败：" + e.message);
   }
   const g = gptStore();
+  const backup=structuredClone(g);
   g.explain = g.explain || {};
   g.tips = g.tips || {};
   g.words = g.words || {};
   const log = [], bad = [];
-  const list = Array.isArray(input) ? input : [input];
+  const list = Array.isArray(input)?input:input&&(input.explain||input.tips||input.handbook||input.strategy||(input.words&&!Array.isArray(input.words)))?[
+    ...Object.entries(input.explain||{}).map(([paper,items])=>({paper,items})),
+    ...Object.entries(input.tips||{}).map(([type,modules])=>({type,modules})),
+    ...Object.values(input.words||{}),input.handbook,input.strategy?{kind:"strategy-text-v1",text:input.strategy}:null
+  ]:[input];
   for (const obj of list) {
     if (!obj || typeof obj !== "object") continue;
-    if (obj.paper && Array.isArray(obj.items)) {
-      if (!obj.items.length || !obj.items.every((it) => it && Number.isFinite(Number(it.qno)) && it.answer && typeof it.reason === "string" && it.reason.trim())) {
+    if(obj.kind==="preview-v1"){
+      const s=db.latestExams?.[obj.id];
+      if(!s||obj.attempt!==s.attempt||!obj.items?.length||!Array.isArray(obj.items)||!obj.items.every(x=>x&&s.evidence[x.qno]&&db.examAnswers[s.paper][x.qno]?.attempt===s.attempt&&typeof x.reason==="string")){
+        bad.push("盲评记录与本机试卷不符");continue;
+      }
+      for(const it of obj.items)db.examAnswers[s.paper][it.qno].blind=it.reason;
+      log.push("预读盲评 "+obj.items.length+" 题，可在学习报告中查看");
+    }else if (obj.paper && Array.isArray(obj.items)) {
+      if (!obj.items.length || !obj.items.every((it) => it && Number.isInteger(+it.qno) && +it.qno>=1 && +it.qno<=55 && it.answer && typeof it.reason === "string" && it.reason.trim())) {
         bad.push(obj.paper + " 的 items 需要每项含 qno/answer/reason");
       } else {
-        g.explain[obj.paper] = obj.items;
+        const invalid=obj.items.find(it=>it.answer!==officialAnswer(obj.paper,+it.qno)||!validQuote(obj.paper,it));
+        if(invalid){bad.push(obj.paper+" 第 "+invalid.qno+" 题的答案或原文引用不符，整组未导入");continue;}
+        if(obj.attempt&&obj.items.some(it=>db.examAnswers?.[obj.paper]?.[+it.qno]?.attempt!==obj.attempt)){bad.push("作答记录已更新，请重新导出");continue;}
+        if(obj.attempt){
+          for(const it of obj.items)db.examAnswers[obj.paper][+it.qno].coach=it;
+          log.push("本次练习复盘 "+obj.items.length+" 题");
+          continue;
+        }
+        g.explain[obj.paper]=[...new Map([...(g.explain[obj.paper]||[]),...obj.items].map(it=>[+it.qno,it])).values()];
         log.push("T1 解析：" + obj.paper + " × " + obj.items.length + " 题");
       }
     } else if (obj.type && Array.isArray(obj.modules)) {
-      if (!obj.modules.length || !obj.modules.every((m) => m && m.name)) bad.push(obj.type + " 的 modules 需要每项含 name");
+      if (!types.includes(obj.type) || !obj.modules.length || !obj.modules.every((m) => m && m.name)) bad.push(obj.type + " 的 modules 需要每项含 name");
       else {
         g.tips[obj.type] = obj.modules;
         log.push("T3 技巧：" + obj.type + " × " + obj.modules.length + " 模块");
       }
     } else if (obj.essay_templates || obj.translation_patterns || obj.cheatsheet) {
-      g.handbook = obj;
+      if(!["essay_templates","translation_patterns","cheatsheet"].every(k=>!obj[k]||(Array.isArray(obj[k])&&obj[k].every(t=>t&&["arguments","themes","patterns","words"].every(n=>!t[n]||Array.isArray(t[n])))))){bad.push("手册字段需要数组");continue;}
+      g.handbook = {...(g.handbook||{}),...obj};
       log.push("T4 手册");
     } else if (obj.kind === "strategy-text-v1" && typeof obj.text === "string") {
       g.strategy = obj.text;
@@ -2238,7 +2297,7 @@ function importGpt() {
     } else bad.push("无法识别：" + JSON.stringify(obj).slice(0, 60));
   }
   if (!log.length) return alert("没有可导入的内容。\n" + bad.join("\n"));
-  save();
+  if(!save()){db.gpt=backup;return;}
   if ($("gptPreview"))
     $("gptPreview").innerHTML = `<div class="good">已导入：<br>${log.map(esc).join("<br>")}</div>` + (bad.length ? `<div class="bad">未识别：<br>${bad.map(esc).join("<br>")}</div>` : "");
   gptStatus();
@@ -2277,8 +2336,8 @@ function addMissingGlossary() {
   resources();
 }
 function exportT5() {
-  const strat = {}, byType = {}, conf = {};
-  for (const r of db.history) {
+  const strat = examStrategies(), byType = {}, conf = {};
+  for (const r of firstTries(db.history).filter(r=>r.task.type===0)) {
     const t = types[r.task.type] || "其他";
     byType[t] = byType[t] || { n: 0, ok: 0 };
     byType[t].n++;
@@ -2295,10 +2354,16 @@ function exportT5() {
       if (r.correct) conf[c].ok++;
     }
   }
+  byType["听力"]??={n:0,ok:0};
+  for(const x of listeningFirst()){
+    byType["听力"].n++;byType["听力"].ok+=Number(x.correct);
+    const c=conf[x.basis]??={n:0,ok:0};c.n++;c.ok+=Number(x.correct);
+  }
   const data = {
     kind: "strategy-stats-v1",
     exported: today(),
-    total: db.history.length,
+    total: listeningFirst().length+firstTries(db.history.filter(r=>r.task.type===0)).length,
+    prompt:'只分析听力首次作答，标签可重叠，勿相加推算总题数。说明样本量与局限，给两条练法。只返回 {"kind":"strategy-text-v1","text":"中文建议"}。',
     by_strategy: Object.entries(strat).map(([k, v]) => ({ strategy: k, ...v })),
     by_type: Object.entries(byType).map(([k, v]) => ({ type: k, ...v })),
     confidence: Object.entries(conf).map(([k, v]) => ({ level: k, ...v })),
@@ -2308,7 +2373,7 @@ function exportT5() {
     },
   };
   download("T5-stats-" + today() + ".json", JSON.stringify(data, null, 1));
-  alert('已导出统计 JSON。发给 GPT 按 gpt_tasks.json 的 T5 产出 {"kind":"strategy-text-v1","text":"..."}，再回资料页导入。');
+  alert('已导出统计 JSON。发给 GPT，按照文件中的 prompt 产出 {"kind":"strategy-text-v1","text":"..."}，再回资料页导入。');
 }
 function gptStrategyHtml() {
   const t = gStrategy();
@@ -2322,7 +2387,7 @@ function handbookPage() {
       const base = `<p class="muted">基线提示：${esc(tips[i])}</p>`;
       if (!mods) return `<details><summary><b>${esc(t)}</b> · 暂无 GPT 技巧模块（T3 未导入）</summary>${base}</details>`;
       return (
-        `<details open><summary><b>${esc(t)}</b> · ${mods.length} 个技巧模块</summary>` +
+        `<details><summary><b>${esc(t)}</b> · ${mods.length} 个技巧模块</summary>` +
         mods
           .map(
             (m) =>
@@ -2367,21 +2432,21 @@ function handbookPage() {
       `<section><h2>速记手册 · 考前清单</h2>${cs || '<p class="muted">无</p>'}</section>`;
   }
   main.innerHTML =
-    `<h1>手册与技巧课堂</h1><p class="muted">6 个题型的技巧模块来自 T3，下面手册来自 T4；未导入时显示基线短提示。导入入口在「资料」。</p>` +
+    `<h1>手册与技巧课堂</h1><p class="muted">选一个薄弱点，看完示例后立即练习。</p>` +
     `<section><h2>技巧课堂（按题型）</h2>${tipsHtml}</section>` +
-    hbHtml;
+    writingMenu()+hbHtml;
 }
 
 function realListenHTML() {
   const D = window.REAL_LISTEN_DATA || {};
   const sets = window.REAL_LISTEN || [];
   if (!sets.length) return "";
-  return `<section><h2>真题听力（本地 mp3，离线）</h2><p>本地 mp3 共 ${sets.length} 套；${Object.keys(window.MOCK_LISTEN || {}).length} 套可做「听力模考」（25 题判分+错题答案），其中 ${sets.filter((x) => (((D[x.key] || {}).pieces || []).length)).length} 套还带听力原文。点「答案速查」可直接看答案。</p>` + sets.map((x) => {
+  return `<section><h2>真题听力（本地 mp3，离线）</h2><p>本地 mp3 共 ${sets.length} 套；${Object.keys(window.MOCK_LISTEN || {}).length} 套可做「听力模考」（25 题判分+错题答案），其中 ${sets.filter((x) => (((D[x.key] || {}).pieces || []).length)).length} 套还带听力原文。点「答案速查」可直接看答案。</p><details><summary>选择听力试卷</summary>` + sets.map((x) => {
     const d = D[x.key] || {};
     const mq = (window.MOCK_LISTEN || {})[x.key] || [];
     const ansMap = d.answers || (mq.length ? Object.fromEntries(mq.map((q) => [q.n, q.ans])) : null);
     const ans = ansMap ? Object.keys(ansMap).map((k) => `<span style="display:inline-block;min-width:3.4em"><b>${k}</b> ${ansMap[k]}</span>`).join("") : "暂无";
     const tr = (d.pieces || []).map((p) => `<details><summary>${esc(p.head || "原文")}</summary><p>${(p.lines || []).map((l) => esc(l)).join("<br>")}</p></details>`).join("");
     return `<div class="rl-item" style="margin:14px 0"><div class="row"><b>${esc(x.title)}</b>${window.MOCK_LISTEN && window.MOCK_LISTEN[x.key] ? button("听力模考", "mockExam('" + x.key + "')", "primary") : ""}</div><audio controls preload="none" src="${x.file}"></audio><details><summary>答案速查（25 题）</summary><p>${ans}</p></details>${tr}</div>`;
-  }).join("") + `</section>`;
+  }).join("") + `</details></section>`;
 }

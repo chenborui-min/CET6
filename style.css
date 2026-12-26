@@ -271,3 +271,43 @@ input[type="number"] {
 .lexgroup p {
   margin: 6px 0;
 }
+.examClock {
+  position:sticky;
+  top:6px;
+  z-index:5;
+  margin:0 0 16px;
+  padding:10px 16px;
+  background:#fdfdfffa;
+  border:1px solid #dce1f6;
+  border-radius:16px;
+  box-shadow:0 6px 22px #384a8710;
+  color:#424995;
+}
+#stemPreview {flex:1 1 380px; font-size:15px;max-height:5em;overflow:auto}
+.readingSpread details, #readResult, #mockResult, #matchResult, #clozeResult, #checkBasis {scroll-margin-top:145px}
+.questions button {padding:3px 7px;font-size:14px;color:#424995}
+.examAudio {position:fixed;bottom:12px;right:3%;z-index:10;width:min(94%,380px);box-shadow:0 2px 18px #24278024;border-radius:36px}
+@media(min-width:960px){
+  .readingSpread {display:grid;grid-template-columns:1.1fr 1fr;gap:20px;align-items:start}
+  .readingSpread details {position:sticky;top:105px;margin:0}
+  .readingSpread .paper {max-height:calc(100vh - 175px)!important}
+  .questions .line:first-child {border:none;padding-top:0}
+}
+audio {width:min(100%,580px)}
+.basis, [data-pos], .examClock select {font:14px/1.45 "Segoe UI",sans-serif;padding:4px 6px}
+.word {cursor:pointer}
+.word:hover {background:#e1e7ff}
+main {overflow-wrap:anywhere}
+.row > * {min-width:0}
+.line label {accent-color:#5157c3}
+input[type=radio], input[type=checkbox] {width:17px;height:17px;vertical-align:middle;cursor:pointer}
+@media(max-width:740px) {
+  .examClock {padding:8px;gap:6px;font-size:14px}
+  .examClock button, .examClock button.primary {padding:6px 9px}
+  h1 {font-size:24px}
+  .hero {padding:20px}
+  section section {padding:12px}
+  .tiles button {padding:12px}
+  .paper {font-size:16px}
+  #stemPreview {max-height:3.5em}
+}
